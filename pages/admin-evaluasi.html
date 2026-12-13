@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluasi Platform - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="admin-evaluasi" data-role="staf"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="top2" style="align-items:flex-end"><div><div class="eb" style="color:#3b4240">Laporan analitik etis &amp; dampak</div><h1 style="font-size:32px;margin:8px 0 4px">Evaluasi Dampak &amp; Kesehatan Ekosistem</h1><p class="sub" style="font-size:15px">Pantau efektivitas dukungan sebaya MindCare.</p></div>
+<div class="ad-priv"><i data-i="lock"></i><div><b>Prinsip kerahasiaan</b>Data agregat tanpa identitas pengguna.</div></div></div>
+<div class="ad-ctrl"><div class="seg" id="rentang" role="group" aria-label="Rentang waktu"><button data-r="7">7 hari</button><button data-r="30" class="on">30 hari</button><button data-r="90">90 hari</button></div><span class="sub" id="periode"></span>
+<label class="ad-sort" style="margin-left:auto">Bandingkan: <select id="kom"><option value="">Semua komunitas</option></select></label><button class="btn ghost ad-sm" id="unduh"><i data-i="download"></i>Unduh Ringkasan (PDF)</button></div>
+<div id="isi"></div>
+<p class="note-s" style="margin-top:20px">Angka evaluasi adalah data contoh untuk purwarupa. Kelompok dengan kurang dari 10 responden disembunyikan agar identitas pengguna tidak dapat ditebak. Pengolahan data mengikuti prinsip UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+</main></div></div>
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Evaluasi Platform (UC-20): tren mood, partisipasi, dan kepuasan secara agregat; pilih rentang tanggal (Normal 2),
+   bandingkan antarkomunitas (Alternatif 1), dan sembunyikan angka kelompok yang terlalu kecil (Exceptional 1). */
+(()=>{
+const $=id=>document.getElementById(id),esc=MCForum.esc,MIN=10;
+const RENTANG={7:{f:.24,mood:64.1,part:72.5,ia:3.2,csat:4.6,tren:[100,104,109,113,116],dist:[[34,17],[41,35],[25,48]]},
+ 30:{f:1,mood:68.4,part:74.2,ia:3.4,csat:4.7,tren:[100,106,113,119,124],dist:[[32,14],[40,32],[28,54]]},
+ 90:{f:2.8,mood:66.9,part:73.1,ia:3.3,csat:4.7,tren:[100,105,111,117,122],dist:[[33,16],[40,33],[27,51]]}};
+const KOM=[{n:'Academic Stress Support',part:78,disk:18,aman:94,st:'Tinggi & terbuka',resp:520,d:1.6,cs:.0},{n:'Anxiety Support Group',part:71,disk:24,aman:97,st:'Sangat hangat',resp:410,d:2.1,cs:.1},
+ {n:'Burnout Recovery',part:69,disk:12,aman:99,st:'Reflektif',resp:190,d:-1.2,cs:-.1},{n:'Healthy Lifestyle Community',part:62,disk:8,aman:100,st:'Kondusif penuh',resp:114,d:-2.4,cs:.1},
+ {n:'Overcoming Imposter Syndrome',part:58,disk:2,aman:100,st:'Baru dibuka',resp:6,d:0,cs:0}];
+const TOPIK=[['Skripsi & beban ekspektasi',34,'Dominan pada mahasiswa semester 7–10'],['Kecemasan menjelang karier',26,'Takut menghadapi sindrom impostor dan wawancara'],['Kelelahan emosional & batas kerja',22,'Sulit menolak lembur dan budaya hustle'],['Pola tidur & overthinking',18,'Puncak interaksi pukul 23.00–02.00 WIB']];
+const LBL=['Berat / tertekan','Netral / memproses','Baik & sangat baik (lega)'];
+const S={r:30,k:''};
+const id=n=>n.toLocaleString('id-ID',{maximumFractionDigits:1});
+function data(){const R=RENTANG[S.r],K=S.k?KOM.find(k=>k.n==S.k):null,resp=Math.round((K?K.resp:KOM.reduce((a,k)=>a+k.resp,0))*R.f);
+ let csat=K?R.csat+K.cs:R.csat,baru=0;
+ /* Penilaian kepuasan dari halaman Profil ikut dihitung sebagai satu responden anonim */
+ try{const p=JSON.parse(localStorage.getItem('mindcare_kepuasan'));if(p&&p.nilai&&!K){csat=(csat*resp+p.nilai)/(resp+1);baru=1}}catch(e){}
+ return{R,K,resp:resp+baru,baru,csat,mood:R.mood+(K?K.d:0),part:K?K.part-(S.r==7?1.5:0):R.part,kecil:resp<MIN}}
+function tren(V){const W=260,H=70,px=i=>8+i*(W-16)/(V.length-1),py=v=>H-8-(v-95)*(H-16)/35;
+ return `<svg viewBox="0 0 ${W} ${H+16}" class="ad-spark" role="img" aria-label="Indeks suasana hati naik dari ${V[0]} pada hari pertama menjadi ${V[V.length-1]} pada hari ke-14"><path d="M${V.map((v,i)=>px(i)+','+py(v)).join(' L')} L${px(V.length-1)},${H} L${px(0)},${H}Z" fill="#CDE8DC" opacity=".6"/><polyline points="${V.map((v,i)=>px(i)+','+py(v)).join(' ')}" fill="none" stroke="#1F5C57" stroke-width="2.5"/><circle cx="${px(V.length-1)}" cy="${py(V[V.length-1])}" r="4" fill="#1F5C57"/><text x="8" y="${H+14}" font-size="10" fill="#5E6663">Hari ke-1</text><text x="${W-8}" y="${H+14}" font-size="10" fill="#5E6663" text-anchor="end">Hari ke-14 (+${V[V.length-1]-V[0]}%)</text></svg>`}
+function render(){const D=data(),R=D.R;
+ const d=new Date(),a=new Date();a.setDate(d.getDate()-S.r+1);$('periode').textContent=`${S.r} hari terakhir (${a.toLocaleDateString('id-ID',{day:'numeric',month:'short'})} – ${d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})})`;
+ const tersembunyi=`<div class="ad-kecil"><i data-i="lock"></i><b>Data terlalu sedikit untuk ditampilkan</b><span>${esc(S.k)} baru memiliki ${D.resp} responden pada rentang ini. Angka disembunyikan agar identitas anggota tidak dapat ditebak.</span></div>`;
+ $('isi').innerHTML=`<div class="ad-ev3">
+ <div class="ad-st"><span class="eb">Pemulihan afektif</span><h4>Tren suasana hati pengguna</h4>${D.kecil?tersembunyi:`<div class="ad-big">${id(D.mood)}%</div><b class="ad-gd">mengalami peningkatan positif</b><p class="sub">Teramati setelah 14 hari berinteraksi di lingkar sebaya.</p>${tren(R.tren)}`}</div>
+ <div class="ad-st"><span class="eb">Keterlibatan sehat</span><h4>Tingkat partisipasi komunitas</h4>${D.kecil?tersembunyi:`<div class="ad-big">${id(D.part)}%</div><b class="ad-gd">anggota aktif bulanan</b><p class="sub">Rata-rata ${id(R.ia)} interaksi per minggu per anggota, tanpa pola penggunaan berlebihan.</p><div class="ad-bar" style="margin-top:14px"><i style="width:${D.part}%"></i></div><p class="note-s">Ritme terjaga, risiko kelelahan media rendah.</p>`}</div>
+ <div class="ad-st"><span class="eb">Penerimaan &amp; keamanan</span><h4>Kepuasan pengguna (CSAT)</h4>${D.kecil?tersembunyi:`<div class="ad-big">${id(Math.round(D.csat*10)/10)}<small> / 5,0</small></div><b class="ad-gd">${id(D.resp)} responden anonim</b><p class="sub">92% merasa didengar secara tulus tanpa penghakiman.${D.baru?' Termasuk 1 penilaian baru dari halaman Profil.':''}</p>`}</div></div>
+ <div class="ad-two" style="margin-top:24px"><section class="card ad-card"><div class="hd"><div><h3 class="ad-h3">Suasana hati sebelum vs sesudah berdiskusi</h3><p class="sub">Perbandingan catatan mood anggota sebelum bercerita dan setelah menerima tanggapan teman sebaya.</p></div><span class="dt">N = ${D.kecil?'–':id(Math.round(3820*R.f*(S.k?.3:1)))} catatan</span></div>
+ ${D.kecil?tersembunyi:`<div class="ad-leg" style="margin:14px 0 4px"><span style="--c:#D9D1C8">Sebelum</span><span style="--c:var(--g)">Sesudah</span></div>${R.dist.map((x,i)=>{const dl=x[1]-x[0];return `<div class="ad-dist"><div class="hd"><b>${LBL[i]}</b><span class="ad-pill ${(i==2&&dl>0)||(i==0&&dl<0)?'':'gr'}">${dl>0?'+':''}${dl}%</span></div><div class="ad-db"><i style="width:${x[0]}%;background:#D9D1C8"></i><span>${x[0]}%</span></div><div class="ad-db"><i style="width:${x[1]}%"></i><span>${x[1]}%</span></div></div>`}).join('')}
+ <div class="note"><i data-i="lotus"></i><span><b>Catatan temuan evaluator:</b> pergeseran terbesar terjadi saat pengguna menerima balasan validatif dalam 15 menit pertama.</span></div>`}</section>
+ <section class="card ad-card"><div class="hd"><div><h3 class="ad-h3">Topik resonansi tertinggi</h3><p class="sub">Tema percakapan yang paling membutuhkan ruang berbagi dan validasi. Diperbarui 10 menit lalu.</p></div></div>
+ ${TOPIK.map((t,i)=>`<div class="ad-top"><div class="hd"><b>${i+1}. ${t[0]}</b><b class="ad-gd">${t[1]}%</b></div><div class="ad-bar"><i style="width:${t[1]*2.5}%"></i></div><small>${t[2]}</small></div>`).join('')}</section></div>
+ <section class="card ad-card" style="margin-top:24px"><div class="hd"><div><h3 class="ad-h3">Aktivitas &amp; partisipasi per komunitas</h3><p class="sub">Memastikan setiap lingkar sebaya tetap hidup, empatik, dan bebas dari eskalasi.</p></div><span class="ad-pill gr">Resolusi aman rata-rata 97,5%</span></div>
+ <div class="ad-tw"><table class="ad-tbl"><thead><tr><th>Komunitas</th><th>Tingkat partisipasi</th><th>Diskusi baru</th><th>Indeks resolusi aman</th><th>Status ekosistem</th></tr></thead><tbody>
+ ${KOM.map(k=>{const r=Math.round(k.resp*R.f),kecil=r<MIN;return `<tr class="${S.k==k.n?'ad-sel':''}"><td><b>${esc(k.n)}</b><small>${kecil?'Kurang dari 10 responden':id(r)+' responden'}</small></td>${kecil?'<td colspan="4"><span class="sub"><i data-i="lock" style="width:13px;vertical-align:-2px"></i> Disembunyikan: data terlalu sedikit</span></td>':`<td><div class="ad-mini"><div class="ad-bar"><i style="width:${k.part}%"></i></div>${k.part}%</div></td><td>${k.disk} diskusi / hari</td><td><span class="ad-pill gr">${k.aman}% aman</span></td><td>${k.st}</td>`}</tr>`}).join('')}</tbody></table></div></section>`;
+ icons($('isi'))}
+document.addEventListener('DOMContentLoaded',()=>{KOM.forEach(k=>$('kom').add(new Option(k.n,k.n)));render();
+ $('rentang').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rentang button').forEach(x=>x.classList.toggle('on',x==b));S.r=+b.dataset.r;render();toast('Data diperbarui untuk '+S.r+' hari terakhir')};
+ $('kom').onchange=e=>{S.k=e.target.value;render()};
+ $('unduh').onclick=()=>window.print()});
+})();
+</script></body></html>

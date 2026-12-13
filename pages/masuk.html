@@ -9,7 +9,7 @@
 <label class="f">Alamat Email</label><div class="in"><i data-i="mail"></i><input type="email" placeholder="nama@kampus.ac.id atau email kerjamu"></div>
 <label class="f">Kata Sandi</label><div class="in"><i data-i="lock"></i><input id="pw" type="password" placeholder="••••••••"><small id="lh">Lihat</small></div>
 <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:24px"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox"> Ingat saya di perangkat ini</label><a id="lp" href="#" style="color:var(--gd);font-weight:500">Lupa kata sandi?</a></div>
-<button class="btn" style="width:100%;height:48px" id="go">Masuk ke MindCare <i data-i="arrow"></i></button></form>
+<p class="sub" style="font-size:12px;margin:-10px 0 18px">Akun staf contoh: <b>moderator@mindcare.id</b> (kata sandi bebas) membuka panel Moderator &amp; Admin.</p><button class="btn" style="width:100%;height:48px" id="go">Masuk ke MindCare <i data-i="arrow"></i></button></form>
 <p style="text-align:center;margin-top:24px;font-size:14px;color:#444"><span id="sw">Belum punya akun?</span> <a href="#" id="sl" style="color:var(--gd);font-weight:600;font-size:13px">Daftar gratis</a></p>
 <div class="etik"><i data-i="shield"></i><div><b>Pemberitahuan Etis Komunitas</b>MindCare bukan alat diagnosis dan bukan pengganti layanan profesional. Jika kamu berada dalam kondisi darurat mental, hubungi segera hotline darurat Sejiwa 119 ext. 8.</div></div></section></div>
 <script src="../js/main.js"></script><script>
@@ -17,5 +17,7 @@ let mode='masuk';const tb=[...document.querySelectorAll('.tabs button')];
 function set(m){mode=m;tb.forEach(b=>b.classList.toggle('on',b.dataset.m==m));nm.hidden=m=='masuk';lp.style.visibility=m=='masuk'?'visible':'hidden';go.innerHTML=(m=='masuk'?'Masuk ke MindCare':'Buat Akun')+' <i data-i="arrow"></i>';icons();sw.textContent=m=='masuk'?'Belum punya akun?':'Sudah punya akun?';sl.textContent=m=='masuk'?'Daftar gratis':'Masuk';document.querySelector('h1').textContent=m=='masuk'?'Selamat Datang di MindCare':'Mulai Perjalananmu'}
 tb.forEach(b=>b.onclick=()=>set(b.dataset.m));sl.onclick=e=>{e.preventDefault();set(mode=='masuk'?'daftar':'masuk')};
 lh.onclick=()=>{pw.type=pw.type=='password'?'text':'password';lh.textContent=pw.type=='password'?'Lihat':'Sembunyikan'};
-f.onsubmit=e=>{e.preventDefault();location.href=mode=='masuk'?'beranda.html':'onboarding.html'};
+/* UC-02: Pengguna masuk ke Beranda; Moderator dan Admin (email berdomain @mindcare.id) masuk ke panel staf */
+f.onsubmit=e=>{e.preventDefault();const em=(f.querySelector('input[type=email]').value||'').trim().toLowerCase();
+ location.href=mode=='daftar'?'onboarding.html':/@mindcare\.id$/.test(em)?'admin-ringkasan.html':'beranda.html'};
 </script></body></html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ringkasan Moderasi - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="admin-ringkasan" data-role="staf"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<section class="ad-hero"><div><div class="eb" style="display:flex;gap:6px;align-items:center;color:#3b4240"><i data-i="shield" style="width:14px"></i>Konsol moderasi amanah</div><h1 style="font-size:32px;margin:10px 0 6px">Selamat bertugas, Sarah</h1><p class="sub" style="font-size:15px" id="status">Semua sistem pelaporan beroperasi normal.</p></div>
+<div class="ad-sync"><span class="fr-live"></span><div><b>Status Sinkronisasi Aktif</b><small id="sinkron">Terakhir disinkronkan baru saja</small></div></div></section>
+<div class="ad-stats" id="stats"></div>
+<div class="ad-two"><div>
+ <section class="card ad-card"><div class="hd"><div><h3 class="ad-h3">Tren Laporan Mingguan</h3><p class="sub">Perbandingan laporan masuk dan laporan yang diselesaikan tepat waktu</p></div><div class="ad-leg"><span style="--c:var(--gd)">Masuk</span><span style="--c:#9FC3B5">Diselesaikan</span><span class="dt"><i data-i="clock" style="width:13px;vertical-align:-2px"></i> Rerata 18 mnt</span></div></div>
+ <div id="grafik" class="ad-chart"></div>
+ <div class="note" style="margin-top:12px"><i data-i="alert"></i><span>Volume laporan cenderung naik pada Jumat malam pukul 19.00–22.30 WIB, seiring menumpuknya beban kerja mingguan. Pertimbangkan menambah moderator jaga di jam tersebut.</span></div></section>
+ <section class="card ad-card" style="margin-top:24px"><div class="hd" style="align-items:center"><h3 class="ad-h3">Laporan Terbaru Memerlukan Tindakan <span class="ad-pill pc" id="jmlAntre"></span></h3><a class="ad-link" href="admin-laporan.html" id="lihatSemua">Lihat semua →</a></div>
+ <div class="ad-tw"><table class="ad-tbl" id="terbaru"><thead><tr><th>ID &amp; pelapor</th><th>Cuplikan konten</th><th>Komunitas</th><th>Alasan</th><th>Waktu</th><th style="text-align:right">Aksi</th></tr></thead><tbody></tbody></table></div></section>
+</div><div>
+ <section class="card ad-card"><div class="hd"><div><h3 class="ad-h3">Beban Komunitas</h3><p class="sub">Kesehatan interaksi dan stabilitas ruang</p></div><i data-i="users" style="color:var(--g)"></i></div><div id="beban"></div></section>
+ <section class="ad-etika" id="etika"><h3><i data-i="lotus"></i>Pengingat Etika Moderasi</h3><p>Tugas moderator sebaya bukan menghukum, melainkan menjaga ekosistem tetap aman dan memulihkan rasa percaya.</p>
+ <ul><li><b>Dengarkan konteks</b> secara utuh sebelum mengambil tindakan pembatasan akun.</li><li><b>Prioritaskan keselamatan</b> tanpa mempermalukan anggota di muka umum.</li><li><b>Kerahasiaan data adalah amanah.</b> Jaga identitas pelapor dan terlapor tetap terlindungi.</li></ul>
+ <button class="btn" id="sopBtn" aria-expanded="false" style="width:100%;background:#fff;color:var(--gd)">Akses Panduan Lengkap SOP</button>
+ <ol class="ad-sop" id="sop" hidden><li>Baca laporan dan catatan pelapor, lalu buka konteks utas diskusi secara utuh.</li><li>Cocokkan konten dengan Aturan Komunitas. Jika ragu, pilih tindakan paling ringan.</li><li>Jika konten menyiratkan krisis, jangan sembunyikan cerita penulis. Eskalasikan ke supervisor klinis.</li><li>Tulis catatan moderator yang jelas. Catatan ini masuk log audit internal.</li><li>Kirim notifikasi edukatif yang ramah. Jangan pernah membuka identitas anggota anonim.</li></ol></section>
+ <div class="ad-hot"><i data-i="phone"></i><div><b>Hotline krisis</b>Darurat: 112 • Layanan Sejiwa 119 ext. 8</div></div>
+</div></div>
+</main></div></div>
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Ringkasan panel staf: angka antrean laporan dihitung dari data laporan (bawaan + laporan pengguna + keputusan moderator). */
+(()=>{
+const F=MCForum,esc=F.esc,$=id=>document.getElementById(id);
+const potong=(s,n)=>s.length>n?s.slice(0,n).trim()+'…':s;
+const kelasAlasan=a=>a=='Informasi menyesatkan'?'pc':a=='Interaksi tidak sesuai'?'':'gr';
+function cuplikan(l){const t=F.target(l);return t.dihapus?'(Konten sudah dihapus penulis)':potong(t.tipe=='postingan'?t.item.judul:t.item.isi,60)}
+function renderStats(){const L=F.laporan(),m=L.filter(l=>l.status=='menunggu'),jam=m.filter(l=>Date.now()-new Date(l.waktu)<36e5).length;
+ const kini=new Date().toDateString(),hariIni=L.filter(l=>l.keputusan&&new Date(l.keputusan.waktu).toDateString()==kini).length;
+ const baru=JSON.parse(localStorage.getItem('mindcare_forum_postingan')||'[]').length;
+ const kartu=(ic,lbl,v,ket,w,warna,ikWarna)=>`<div class="ad-st"><div class="hd"><span>${lbl}</span><span class="ad-sic" style="${ikWarna||''}"><i data-i="${ic}"></i></span></div><div class="ad-v"><b>${v}</b><span class="ad-pill ${warna}">${ket}</span></div><div class="ad-bar"><i style="width:${w}%;${warna=='pc'?'background:#7A3E22':''}"></i></div></div>`;
+ $('stats').innerHTML=kartu('flag','Laporan Menunggu',m.length,'+'+jam+' jam ini',Math.min(100,m.length*8),'pc','background:var(--peach);color:#8A4B2F')+kartu('check','Ditinjau Hari Ini',36+hariIni,'82% dari target',82,'')+kartu('msg','Postingan Baru',142+baru,'24 jam terakhir',64,'gr')+kartu('users','Anggota Aktif','3.890','+12% minggu ini',76,'');
+ $('status').textContent=m.length?`Ada ${m.length} laporan menunggu tindakan. Semua sistem pelaporan beroperasi normal.`:'Tidak ada laporan yang menunggu. Semua sistem pelaporan beroperasi normal.';
+ icons($('stats'))}
+function renderTerbaru(){const L=F.laporan().filter(l=>l.status!='selesai');$('jmlAntre').textContent=L.length+' antrean';$('lihatSemua').textContent=`Lihat semua (${F.laporan().length}) →`;
+ $('terbaru').tBodies[0].innerHTML=L.slice(0,5).map(l=>`<tr><td><a class="ad-id" href="admin-tinjau.html?id=${l.id}">#${l.id}</a><small>Pelapor ${esc(l.pelapor)}</small></td><td class="ad-q">"${esc(cuplikan(l))}"</td><td><span class="ad-pill">${esc(l.komunitas)}</span></td><td><span class="ad-dot ${kelasAlasan(l.alasan)}">${l.krisis?'Butuh dukungan krisis':esc(l.alasan)}</span></td><td class="sub">${F.waktuLalu(l.waktu)}</td><td style="text-align:right"><a class="btn ad-sm${l.krisis?' fr-coklat':''}" href="admin-tinjau.html?id=${l.id}">${l.krisis?'Eskalasi !':'Tinjau →'}</a></td></tr>`).join('')||'<tr><td colspan="6"><div class="empty">Tidak ada laporan yang perlu ditindak. Terima kasih sudah menjaga ruang ini.</div></td></tr>'}
+function renderBeban(){const L=F.laporan();
+ $('beban').innerHTML=F.KOMUNITAS.map(k=>{const aktif=L.filter(l=>l.kid==k.id&&l.status!='selesai').length,tenang=Math.max(80,100-aktif*2);
+  return `<div class="ad-beban"><div class="hd"><b>${esc(k.nama)}</b><span class="ad-pill">${tenang}% Tenang</span></div><div class="hd sub" style="font-size:12px;margin-top:4px"><span>${F.fmt(k.anggota)} anggota</span><span style="color:${aktif?'#8A4B2F':'var(--mu)'}">${aktif?'● ':''}${aktif} laporan aktif</span></div><div class="ad-bar"><i style="width:${tenang}%"></i></div></div>`}).join('')}
+/* Grafik garis halus (SVG) laporan masuk vs diselesaikan */
+function grafik(){const H=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],A=[6,8,7,9,13,10,7],B=[5,7,7,8,11,10,8],W=640,T=190,px=i=>30+i*(W-60)/6,py=v=>T-20-v*(T-40)/14;
+ const jalur=V=>{const p=V.map((v,i)=>[px(i),py(v)]);let d=`M${p[0]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}return d};
+ const ga=jalur(A);
+ $('grafik').innerHTML=`<svg viewBox="0 0 ${W} ${T+24}" role="img" aria-label="Grafik laporan masuk dan diselesaikan per hari minggu ini. Puncak hari Jumat dengan 13 laporan masuk."><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1F5C57" stop-opacity=".18"/><stop offset="1" stop-color="#1F5C57" stop-opacity="0"/></linearGradient></defs>
+ ${[0,5,10].map(v=>`<line x1="30" x2="${W-30}" y1="${py(v)}" y2="${py(v)}" stroke="#EAE5DF" stroke-dasharray="3 4"/><text x="0" y="${py(v)+4}" font-size="11" fill="#5E6663">${v}</text>`).join('')}
+ <path d="${ga} L${px(6)},${T-20} L${px(0)},${T-20}Z" fill="url(#ga)"/><path d="${jalur(B)}" fill="none" stroke="#9FC3B5" stroke-width="2.5"/><path d="${ga}" fill="none" stroke="#00463F" stroke-width="2.5"/>
+ <circle cx="${px(4)}" cy="${py(13)}" r="5" fill="#00463F" stroke="#fff" stroke-width="2"/><text x="${px(4)}" y="${py(13)-12}" text-anchor="middle" font-size="11" font-weight="600" fill="#00463F">13 masuk</text>
+ ${H.map((h,i)=>`<text x="${px(i)}" y="${T+14}" text-anchor="middle" font-size="12" fill="${i==4?'#00463F':'#5E6663'}" font-weight="${i==4?600:400}">${h}${i==4?' (puncak)':''}</text>`).join('')}</svg>`}
+document.addEventListener('DOMContentLoaded',()=>{renderStats();renderTerbaru();renderBeban();grafik();
+ $('sopBtn').onclick=()=>{const s=$('sop');s.hidden=!s.hidden;$('sopBtn').setAttribute('aria-expanded',!s.hidden);$('sopBtn').textContent=s.hidden?'Akses Panduan Lengkap SOP':'Tutup Panduan SOP'};
+ if(location.hash=='#etika'){$('sop').hidden=false;$('sopBtn').textContent='Tutup Panduan SOP';$('etika').scrollIntoView()}
+ window.addEventListener('hashchange',()=>{if(location.hash=='#etika'){$('sop').hidden=false;$('sopBtn').textContent='Tutup Panduan SOP';$('etika').scrollIntoView()}});
+ window.addEventListener('storage',()=>{renderStats();renderTerbaru();renderBeban()})});
+})();
+</script></body></html>

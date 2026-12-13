@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Postingan - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="komunitas"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="crumb" style="justify-content:space-between"><a id="kembali" href="forum.html"><i data-i="arrow" class="bk"></i><span>Kembali ke forum</span></a><span class="tag"><i data-i="shield" style="width:12px;vertical-align:-2px"></i> Ruang Aman &amp; Terjaga</span></div>
+<div class="fr-grid"><div id="utama"></div>
+<aside class="fr-side" id="samping"></aside></div>
+</main></div></div>
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Detail Postingan: UC-06 (isi dan komentar, konten tersembunyi), UC-08 Menanggapi Postingan, UC-09 komentar anonim, UC-10 melaporkan postingan atau komentar */
+(()=>{
+const F=MCForum,esc=F.esc,$=id=>document.getElementById(id);
+const id=new URLSearchParams(location.search).get('id');
+let P=F.post(id),K=P&&F.komunitas(P.k),anon=F.saya().anonimBawaan;
+function renderUtama(){
+ if(!P||P.dihapusPenulis){$('utama').innerHTML=`<div class="empty"><b>Postingan tidak ditemukan</b>Postingan ini mungkin sudah dihapus oleh penulisnya.<div class="fl"><a class="btn" href="komunitas.html">Kembali ke Komunitas</a></div></div>`;return}
+ $('kembali').href='forum.html?k='+P.k;$('kembali').querySelector('span').textContent='Kembali ke '+K.nama;
+ /* UC-06 Exceptional 1: postingan yang telah disembunyikan */
+ if(P._sembunyi){$('utama').innerHTML=`<div class="fr-post fr-hidden" style="margin-top:0"><i data-i="eyeoff"></i><div><b>Konten tidak tersedia</b>Postingan ini telah disembunyikan moderator karena melanggar aturan komunitas. Komentar baru tidak dapat dikirim.</div></div>`;icons($('utama'));return}
+ const pk=F.sudahPeluk(P.id),sp=F.tersimpan(P.id),C=F.komentar(P.id),tampil=C.filter(c=>!c._sembunyi).length,s=F.saya();
+ $('utama').innerHTML=`<article class="card fr-detail"><div class="fr-ph">${F.avatar(P.penulis,1)}<div><b>${esc(P.penulis.nama)}</b> <span class="tag">${esc(P.penulis.label)}</span><small>${F.waktuLalu(P.waktu)} • ${esc(P.topik)} • ${esc(P.jenis)}</small></div>${P.milikSaya?'<span class="tag" style="margin-left:auto;background:var(--peach);color:#8A4B2F">Postinganmu</span>':`<button class="fr-more" data-lapor="postingan" data-id="${P.id}" aria-label="Laporkan postingan" title="Laporkan"><i data-i="more"></i></button>`}</div>
+ <h1 class="fr-judul">${esc(P.judul)}</h1>${P.isi.map(x=>`<p class="fr-p">${esc(x)}</p>`).join('')}
+ <div class="note"><i data-i="lotus"></i><span>Kamu tidak sendirian. Apa pun yang sedang kamu rasakan, ruang ini siap mendengarkan tanpa menghakimi. Beristirahat sejenak juga bagian dari proses.</span></div>
+ <div class="fr-ft" style="margin-top:22px"><button class="fr-pill big${pk?' on':''}" data-peluk="${P.id}" aria-pressed="${pk}"><i data-i="heart"></i><b>${F.jumlahPeluk(P)}</b> Pelukan Hangat</button><a class="fr-pill big" href="#komentar"><i data-i="msg"></i><b>${tampil}</b> Komentar</a><button class="fr-pill big ghost${sp?' on':''}" data-simpan="${P.id}" style="margin-left:auto"><i data-i="mark"></i>${sp?'Tersimpan':'Simpan Refleksi'}</button></div></article>
+ <form class="card fr-tulis" id="tulis"><div class="fr-ph"><span id="tulisAv">${F.avatar(anon?{anon:true}:{nama:s.nama})}</span><div><b id="tulisNama">${anon?'Anonim':esc(s.nama)}</b><small>Berbagi dukungan hangat</small></div><span class="sub" style="margin-left:auto;font-size:12px">Komentar santai &amp; ramah</span></div>
+ <label class="fld" style="margin:14px 0 12px"><textarea id="teks" rows="3" maxlength="1000" placeholder="Tuliskan kata penyemangat atau sudut pandang yang mendukung..." aria-label="Tulis komentar"></textarea></label>
+ <div style="display:flex;align-items:center;gap:12px"><button type="button" class="sw${anon?' on':''}" id="anon" aria-label="Komentar sebagai anonim"></button><div style="font-size:13px;line-height:1.3"><b style="font-weight:500">Komentar sebagai anonim</b><small class="sub" style="display:block;font-size:12px">${anon?'Tampil sebagai Anonim':'Namamu terlihat oleh anggota lain'}</small></div><button class="btn" id="kirim" type="submit" style="margin-left:auto" disabled>Kirim Komentar <i data-i="send" style="width:15px"></i></button></div></form>
+ <div class="fr-kh" id="komentar"><h3>Tanggapan Komunitas (${tampil})</h3><span class="sub" style="font-size:12px">Urut dari yang paling awal</span></div>
+ <div id="daftarKomentar">${C.length?C.map(kom).join(''):'<div class="empty">Belum ada tanggapan. Jadilah yang pertama memberi dukungan.</div>'}</div>`;
+ icons($('utama'))}
+function kom(c){
+ if(c._sembunyi)return `<div class="fr-kom fr-hidden"><i data-i="eyeoff"></i><div><b>Komentar disembunyikan moderator</b>Komentar ini melanggar aturan komunitas.</div></div>`;
+ const pk=F.sudahPeluk(c.id);
+ return `<div class="fr-kom${c.penulisPost?' sub-kom':''}" data-id="${c.id}"><div class="fr-ph">${F.avatar(c.penulis)}<div><b>${esc(c.penulis.nama)}</b>${c.penulisPost?' <span class="tag" style="background:var(--g);color:#fff">Penulis</span>':''} <span class="sub" style="font-size:12px">• ${esc(c.penulis.label)}</span><small>${F.waktuLalu(c.waktu)}</small></div>${c.milikSaya?'<span class="tag" style="margin-left:auto;background:var(--peach);color:#8A4B2F">Komentarmu</span>':`<button class="fr-more" data-lapor="komentar" data-id="${c.id}" aria-label="Laporkan komentar" title="Laporkan"><i data-i="more"></i></button>`}</div>
+ <p>${esc(c.isi)}</p><div class="fr-ka"><button class="${pk?'on':''}" data-peluk="${c.id}" aria-pressed="${pk}"><i data-i="heart"></i>${F.jumlahPeluk(c)} Pelukan</button><button data-balas="${esc(c.penulis.nama)}"><i data-i="reply"></i>Balas</button></div></div>`}
+function renderSamping(){if(!P||P.dihapusPenulis){$('samping').innerHTML='';return}
+ $('samping').innerHTML=`<div class="card"><div class="fr-sh"><span class="fr-ic"><i data-i="${K.ico}"></i></span><div><b style="font-size:17px">${esc(K.nama)}</b><small>${F.fmt(K.anggota)} rekan sebaya</small></div></div><p class="sub">${esc(K.ringkas)}</p><div class="fr-row"><span>Diskusi aktif hari ini</span><b>${K.aktif} diskusi</b></div><a class="btn ghost" style="width:100%;margin-top:14px" href="forum.html?k=${K.id}">Buka Forum</a></div>
+ <div class="card"><b class="fr-h4" style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><i data-i="shield" style="color:#8A4B2F"></i>Etika Berkomentar</b>
+ <div class="fr-et"><i data-i="heart"></i><div><b>Berikan empati sebelum solusi.</b>Validasi perasaan teman sebelum memberikan saran teknis.</div></div>
+ <div class="fr-et"><i data-i="users"></i><div><b>Dengarkan tanpa menghakimi.</b>Setiap orang punya kapasitas dan ritme tempuh yang berbeda.</div></div>
+ <div class="fr-et"><i data-i="alert"></i><div><b>Laporkan interaksi meresahkan.</b>Klik ikon opsi (⋯) untuk menandai ujaran yang meremehkan.</div></div></div>
+ <div class="card fr-fas"><span class="fr-ic"><i data-i="users"></i></span><div><b>Dipantau Fasilitator Ramah</b>Fasilitator bertugas menjaga suasana diskusi tetap santun, aman, dan bebas dari penghakiman.</div></div>
+ <div class="card" style="background:var(--sand);text-align:center"><span class="fr-ic" style="margin:0 auto 10px;background:#fff"><i data-i="wind"></i></span><b class="fr-h4" style="margin:0">Merasakan ketegangan serupa?</b><p class="sub" style="margin:6px 0 14px">Ambil jeda 60 detik untuk bernapas perlahan.</p><a class="btn" style="width:100%;background:#fff;color:var(--gd)" href="edukasi.html#baca=napas-perlahan">Mulai Latihan Napas Singkat</a></div>`;
+ icons($('samping'))}
+function render(){P=F.post(id);renderUtama();renderSamping()}
+document.addEventListener('DOMContentLoaded',()=>{
+ render();
+ $('utama').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.peluk){const on=F.togglePeluk(t.dataset.peluk);toast(on?'Pelukan hangat terkirim':'Pelukan hangat dibatalkan');const y=window.scrollY;const isi=$('teks')?$('teks').value:'';render();if($('teks')){$('teks').value=isi;$('kirim').disabled=!isi.trim()}window.scrollTo(0,y);return}
+  if(t.dataset.simpan){const on=F.toggleSimpan(t.dataset.simpan);toast(on?'Disimpan ke refleksimu':'Dihapus dari simpanan');render();return}
+  if(t.dataset.lapor){F.laporkan(t.dataset.lapor,t.dataset.id);return}
+  if(t.dataset.balas!==undefined){const a=$('teks');a.value='@'+t.dataset.balas+' '+a.value.replace(/^@\S+\s/,'');$('kirim').disabled=false;a.focus();a.scrollIntoView({block:'center',behavior:'smooth'});return}
+  if(t.id=='anon'){anon=!anon;const s=F.saya();t.classList.toggle('on',anon);$('tulisNama').textContent=anon?'Anonim':s.nama;$('tulisAv').innerHTML=F.avatar(anon?{anon:true}:{nama:s.nama});icons($('tulisAv'));t.nextElementSibling.querySelector('small').textContent=anon?'Tampil sebagai Anonim':'Namamu terlihat oleh anggota lain'}});
+ /* UC-08 Normal 1: tombol Kirim aktif setelah komentar ditulis */
+ $('utama').addEventListener('input',e=>{if(e.target.id=='teks')$('kirim').disabled=!e.target.value.trim()});
+ $('utama').addEventListener('submit',e=>{e.preventDefault();const teks=$('teks').value.trim();if(!teks)return;
+  /* UC-08 Exceptional 1: postingan sudah disembunyikan saat komentar dikirim */
+  if(F.tersembunyi(P.id)){toast('Komentar tidak terkirim karena postingan ini sudah tidak tersedia.');render();return}
+  F.tambahKomentar(P.id,teks,anon);render();toast('Komentar terkirim. Penulis akan menerima notifikasi.');
+  const k=document.querySelector('.fr-kom:last-child');k&&k.scrollIntoView({block:'center'})});
+});
+})();
+</script></body></html>

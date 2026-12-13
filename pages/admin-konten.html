@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kelola Konten - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="admin-konten" data-role="staf"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="top2" style="align-items:flex-end"><div><div class="eb" style="color:#3b4240">Panel moderator &amp; fasilitator</div><h1 style="font-size:32px;margin:8px 0 4px">Kelola Konten &amp; Kurasi</h1><p class="sub" style="font-size:15px">Kelola materi edukasi, kegiatan, rujukan profesional, dan aturan komunitas.</p></div>
+<button class="btn" id="tambah"><i data-i="plus"></i>Tambah Konten</button></div>
+<div class="ad-stats" id="stats"></div>
+<section class="card ad-card">
+ <div class="ad-ktabs" id="tab" role="tablist"></div>
+ <div class="ad-fil"><label class="fr-cari"><i data-i="search"></i><input id="q" placeholder="Cari judul, topik, atau penulis..." aria-label="Cari konten"></label><select id="fTopik" aria-label="Kategori"></select><select id="fStatus" aria-label="Status"><option value="">Semua status</option><option>Publik</option><option>Draf</option></select></div>
+ <div class="ad-tw"><table class="ad-tbl" id="tbl"><thead><tr><th>Judul &amp; format</th><th id="kolKat">Kategori</th><th>Penulis / kurator</th><th>Terakhir diperbarui</th><th>Status</th><th style="text-align:right">Tindakan</th></tr></thead><tbody></tbody></table></div>
+ <div class="ad-pg"><span class="sub" id="info"></span><div id="hal"></div></div>
+</section>
+<div class="ad-prinsip" style="background:#fff"><span class="fr-ic"><i data-i="book"></i></span><div><b>Standar Kurasi Edukasi MindCare</b>Materi edukasi wajib mencantumkan sumber tepercaya sebelum diterbitkan, ditinjau dua orang (psikolog dan penelaah sebaya), memakai bahasa sederhana, dan bebas stigma. Konten tidak memberi instruksi diagnosis mandiri.</div><span class="ad-pill gr" style="flex:none">SOP versi 2.4</span></div>
+</main></div></div>
+
+<div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="fm-title"><div class="mdl-box sm" style="max-width:720px">
+<div class="mdl-h"><div><div class="eb" id="fm-eb"></div><h2 id="fm-title">Tambah Konten</h2></div><button class="mdl-x" data-tutup aria-label="Tutup">×</button></div>
+<form id="form" novalidate></form>
+<div class="mdl-f"><button class="btn ghost" type="button" data-tutup>Batal</button><button class="btn" type="submit" form="form"><i data-i="check"></i>Simpan</button></div></div></div>
+
+<div class="mdl" id="mdlHapus" role="dialog" aria-modal="true" aria-labelledby="hp-judul"><div class="mdl-box sm" style="max-width:460px">
+<h2 id="hp-judul" style="font-size:22px;color:var(--gd)">Hapus konten ini?</h2><p class="sub" style="margin:8px 0 6px" id="hp-nama"></p><p class="sub">Konten akan hilang dari tampilan Pengguna. Tindakan ini tidak dapat dibatalkan di purwarupa.</p>
+<div class="mdl-f" style="border:0"><button class="btn ghost" type="button" data-tutup>Batal</button><button class="btn fr-coklat" type="button" id="hpYa"><i data-i="trash"></i>Hapus Konten</button></div></div></div>
+
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Kelola Konten (UC-19): tab Edukasi, Kegiatan, Rujukan Profesional, Aturan Komunitas.
+   Tambah/Edit dengan validasi, terbitkan atau simpan sebagai draf, hapus dengan konfirmasi.
+   Konten Publik langsung tampil di halaman Pengguna karena keduanya membaca MCKonten. */
+(()=>{
+const esc=MCForum.esc,$=id=>document.getElementById(id),PER=5;
+const KOMUNITAS=[...MCForum.KOMUNITAS.map(k=>k.nama),'First Jobber & Quarter Life Journey'];
+const STATUS={k:'_status',label:'Status',type:'select',opsi:['Publik','Draf'],wajib:1,half:1};
+const T={
+ edukasi:{label:'Edukasi',ket:n=>n+' konten edukasi',kat:'Topik',katKey:'topik',katOpsi:['Stres','Kecemasan','Burnout','Gaya Hidup Sehat'],tipe:x=>x.jenis,ringkas:x=>x.ringkas,lihat:x=>'edukasi.html#baca='+x.id,
+  fields:[{k:'judul',label:'Judul materi',wajib:1},{k:'jenis',label:'Format',type:'select',opsi:['Artikel','Video','Tips Praktis'],wajib:1,half:1},{k:'topik',label:'Topik',type:'select',opsi:['Stres','Kecemasan','Burnout','Gaya Hidup Sehat'],wajib:1,half:1},
+   {k:'waktu',label:'Durasi',ph:'misal: 4 mnt baca',wajib:1,half:1},{k:'_penulis',label:'Penulis / kurator',wajib:1,half:1},{k:'ringkas',label:'Ringkasan singkat',type:'textarea',rows:2,wajib:1},
+   {k:'isi',label:'Isi materi',type:'textarea',rows:7,wajib:1,help:'Pisahkan paragraf dengan baris kosong. Awali dengan "## " untuk subjudul dan "- " untuk daftar.'},
+   {k:'sumber',label:'Sumber rujukan',catatan:'wajib untuk terbit',type:'textarea',rows:3,help:'Satu sumber per baris. Wajib diisi sebelum materi diterbitkan.'},STATUS]},
+ kegiatan:{label:'Kegiatan',ket:n=>n+' sesi terjadwal',kat:'Jenis & jadwal',katKey:'jenis',katOpsi:['Webinar','Sharing Session','Workshop','Diskusi Kelompok'],tipe:x=>x.jenis,ringkas:x=>x.desk,lihat:()=>'kegiatan.html',
+  fields:[{k:'judul',label:'Judul kegiatan',wajib:1},{k:'jenis',label:'Jenis',type:'select',opsi:['Webinar','Sharing Session','Workshop','Diskusi Kelompok'],wajib:1,half:1},{k:'komunitas',label:'Komunitas penyelenggara',type:'select',opsi:KOMUNITAS,wajib:1,half:1},
+   {k:'tgl',label:'Tanggal',type:'date',wajib:1,half:1},{k:'kuota',label:'Kuota peserta',type:'number',wajib:1,half:1},{k:'mulai',label:'Jam mulai',type:'time',wajib:1,half:1},{k:'selesai',label:'Jam selesai',type:'time',wajib:1,half:1},
+   {k:'format',label:'Format',type:'select',opsi:['Daring','Tatap muka'],wajib:1,half:1},{k:'narasumber',label:'Narasumber',wajib:1,half:1},{k:'tempat',label:'Tempat atau tautan',wajib:1},{k:'desk',label:'Deskripsi',type:'textarea',rows:3,wajib:1},STATUS]},
+ rujukan:{label:'Rujukan Profesional',ket:n=>n+' mitra terverifikasi',kat:'Jenis & kota',katKey:'jenis',katOpsi:['Psikolog','Psikiater','Konselor','Konseling kampus'],tipe:x=>x.tipe,ringkas:x=>x.ket,lihat:()=>'rujukan-profesional.html',
+  fields:[{k:'nama',label:'Nama layanan',wajib:1},{k:'tipe',label:'Tipe layanan',ph:'misal: Klinik psikologi',wajib:1,half:1},{k:'jenis',label:'Jenis tenaga profesional',type:'select',opsi:['Psikolog','Psikiater','Konselor','Konseling kampus'],wajib:1,half:1},
+   {k:'kota',label:'Kota',wajib:1,half:1},{k:'format',label:'Format layanan',type:'checks',opsi:['Tatap muka','Daring'],wajib:1,half:1},{k:'keahlian',label:'Keahlian',ph:'pisahkan dengan koma',wajib:1},{k:'jam',label:'Jam layanan',wajib:1},
+   {k:'telp',label:'Telepon',half:1},{k:'wa',label:'WhatsApp',half:1},{k:'email',label:'Email',type:'email',half:1},{k:'alamat',label:'Alamat',half:1},{k:'ket',label:'Keterangan',type:'textarea',rows:2},STATUS]},
+ aturan:{label:'Aturan Komunitas',ket:n=>n+' pedoman aktif',kat:'Berlaku untuk',katKey:null,katOpsi:[],tipe:()=>'Pedoman',ringkas:x=>x.isi,lihat:()=>'forum.html',
+  fields:[{k:'judul',label:'Judul aturan',wajib:1},{k:'isi',label:'Penjelasan',type:'textarea',rows:3,wajib:1},STATUS]}};
+const S={tab:'edukasi',q:'',kat:'',status:'',hal:1};let ubah=null,hapusId=null;
+const tgl=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const inisial=n=>n.replace(/^(dr|Dr)\.?\s*/,'').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const potong=(s,n)=>(s=String(s||''),s.length>n?s.slice(0,n).trim()+'…':s);
+function renderStats(){const pub=j=>MCKonten.publik(j).length,draf=['edukasi','kegiatan','rujukan','aturan'].reduce((a,j)=>a+MCKonten.semua(j).filter(x=>x._status=='Draf').length,0);
+ const E=MCKonten.semua('edukasi').filter(x=>x._status=='Publik'),valid=E.length?Math.round(E.filter(x=>(x.sumber||[]).length).length/E.length*100):100;
+ const kartu=(ic,lbl,v,ket)=>`<div class="ad-st"><div class="hd"><span>${lbl}</span><span class="ad-sic"><i data-i="${ic}"></i></span></div><div class="ad-v"><b>${v}</b><span class="sub" style="font-size:12px">${ket}</span></div></div>`;
+ $('stats').innerHTML=kartu('doc','Total Konten Aktif',pub('edukasi')+pub('kegiatan')+pub('rujukan')+pub('aturan'),'tampil bagi Pengguna')+kartu('hourglass','Draf Menunggu Tinjauan',draf,'belum diterbitkan')+kartu('eye','Pembaca Bulan Ini','14,8 rb','92% selesai dibaca')+kartu('check','Validitas Sumber Edukasi',valid+'%','materi publik bersumber');
+ $('tab').innerHTML=Object.entries(T).map(([k,t])=>{const n=MCKonten.semua(k).length;return `<button role="tab" aria-selected="${S.tab==k}" class="${S.tab==k?'on':''}" data-t="${k}"><b>${t.label}</b><small>${t.ket(k=='kegiatan'?MCKonten.semua(k).filter(x=>x.tgl>=MCKonten.hari(0)).length:k=='rujukan'?MCKonten.publik(k).length:n)}</small></button>`}).join('');
+ icons($('stats'))}
+function renderFilter(){const t=T[S.tab];$('fTopik').innerHTML=`<option value="">${t.katKey?'Semua '+t.kat.split(' ')[0].toLowerCase():'Semua'}</option>`+t.katOpsi.map(o=>`<option>${o}</option>`).join('');$('fTopik').hidden=!t.katKey;$('kolKat').textContent=t.kat}
+function kategori(x){if(S.tab=='edukasi')return`<span class="ad-pill">${esc(x.topik)}</span>`;if(S.tab=='kegiatan')return`${tgl(x.tgl)}<small>${esc(x.komunitas)}</small>`;if(S.tab=='rujukan')return`${esc(x.jenis)}<small>${esc(x.kota)}</small>`;return'<span class="sub">Semua komunitas</span>'}
+function renderTabel(){const t=T[S.tab],q=S.q.toLowerCase();
+ const L=MCKonten.semua(S.tab).filter(x=>(!S.kat||x[t.katKey]==S.kat)&&(!S.status||x._status==S.status)&&(!q||JSON.stringify([x.judul,x.nama,x.topik,x.jenis,x._penulis,x.ringkas,x.desk,x.ket,x.isi]).toLowerCase().includes(q)));
+ const n=L.length,hal=Math.max(1,Math.ceil(n/PER));S.hal=Math.min(S.hal,hal);
+ $('tbl').tBodies[0].innerHTML=L.slice((S.hal-1)*PER,S.hal*PER).map(x=>`<tr><td class="ad-jdl"><span class="ad-pill gr">${esc(t.tipe(x))}</span> <span class="sub" style="font-size:11px">ID: ${esc(x.id)}</span><b>${esc(x.judul||x.nama)}</b><small>${esc(potong(typeof t.ringkas(x)=='string'?t.ringkas(x):'',90))}</small></td>
+  <td>${kategori(x)}</td><td><span class="ad-au"><span class="fav" style="width:30px;height:30px;font-size:11px;background:var(--mint);color:var(--gd)">${esc(inisial(x._penulis||'MC'))}</span>${esc(x._penulis)}</span></td><td style="white-space:nowrap">${tgl(x._diperbarui)}</td>
+  <td><span class="ad-pill ${x._status=='Publik'?'':'pc'}">${x._status}</span></td><td style="text-align:right;white-space:nowrap"><button class="ad-ib" data-edit="${esc(x.id)}" title="Edit" aria-label="Edit ${esc(x.judul||x.nama)}"><i data-i="edit"></i></button><button class="ad-ib" data-hapus="${esc(x.id)}" title="Hapus" aria-label="Hapus ${esc(x.judul||x.nama)}"><i data-i="trash"></i></button>${x._status=='Publik'?`<a class="ad-ib" href="${t.lihat(x)}" target="_blank" rel="noopener" title="Lihat di halaman Pengguna" aria-label="Lihat di halaman Pengguna"><i data-i="eye"></i></a>`:''}</td></tr>`).join('')
+  ||`<tr><td colspan="6"><div class="empty"><b>Tidak ada konten yang cocok</b>Ubah kata kunci atau filter, atau tambahkan konten baru.</div></td></tr>`;
+ $('info').innerHTML=n?`Menampilkan <b>${(S.hal-1)*PER+1}–${Math.min(n,S.hal*PER)}</b> dari <b>${n}</b> konten ${T[S.tab].label.toLowerCase()}`:'';
+ $('hal').innerHTML=hal>1?Array.from({length:hal},(_,i)=>`<button data-h="${i+1}" class="${S.hal==i+1?'on':''}">${i+1}</button>`).join(''):'';
+ icons($('tbl'))}
+function render(){renderStats();renderTabel()}
+/* ---------- Formulir tambah / edit ---------- */
+function nilaiForm(f,x){const v=x?x[f.k]:undefined;
+ if(f.k=='isi'&&S.tab=='edukasi')return x?MCKonten.isiKeTeks(x.isi):'';
+ if(f.k=='sumber')return(v||[]).join('\n');if(f.k=='keahlian')return(v||[]).join(', ');
+ return v??(f.k=='_status'?'Publik':'')}
+function bukaForm(id){const t=T[S.tab];ubah=id?MCKonten.semua(S.tab).find(x=>x.id==id):null;
+ $('fm-eb').textContent=t.label;$('fm-title').textContent=(ubah?'Edit ':'Tambah ')+(S.tab=='aturan'?'Aturan':S.tab=='rujukan'?'Layanan Rujukan':S.tab=='kegiatan'?'Kegiatan':'Materi Edukasi');
+ $('form').innerHTML=`<div class="f2">${t.fields.map(f=>{const v=nilaiForm(f,ubah),w=f.half?'':' style="grid-column:1/-1"',lbl=`<span>${f.label}${f.wajib?'':` <em>(${f.catatan||'opsional'})</em>`}</span>`;
+  let inp;
+  if(f.type=='select')inp=`<select id="fm-${f.k}">${f.opsi.map(o=>`<option${o==v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(f.type=='textarea')inp=`<textarea id="fm-${f.k}" rows="${f.rows||3}">${esc(v)}</textarea>`;
+  else if(f.type=='checks')inp=`<div class="chips" id="fm-${f.k}">${f.opsi.map(o=>`<button type="button" class="${(v||[]).includes(o)?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>`;
+  else inp=`<input id="fm-${f.k}" type="${f.type||'text'}" value="${esc(v)}" placeholder="${esc(f.ph||'')}"${f.type=='number'?' min="1" max="1000"':''}>`;
+  return `<div class="fld" data-f="${f.k}"${w}>${f.type=='checks'?lbl:`<label for="fm-${f.k}" style="display:block">${lbl}</label>`}${inp}${f.help?`<small class="note-s" style="display:block">${f.help}</small>`:''}<div class="err">${f.k=='sumber'?'Materi edukasi wajib mencantumkan sumber sebelum diterbitkan. Simpan sebagai Draf bila sumber belum lengkap.':f.k=='selesai'?'Jam selesai harus setelah jam mulai.':f.k=='email'?'Format email belum benar.':'Kolom ini wajib diisi.'}</div></div>`}).join('')}</div>`;
+ $('mdl').classList.add('open');document.body.style.overflow='hidden';$('form').querySelector('input,select,textarea').focus()}
+function tutup(id){$(id).classList.remove('open');document.body.style.overflow=''}
+function simpan(e){e.preventDefault();const t=T[S.tab];document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));
+ const V={};t.fields.forEach(f=>{V[f.k]=f.type=='checks'?[...document.querySelectorAll(`#fm-${f.k} .on`)].map(b=>b.dataset.v):$('fm-'+f.k).value.trim()});
+ const bad=k=>document.querySelector(`#form .fld[data-f="${k}"]`).classList.add('bad');
+ /* UC-19 Exceptional 1: data wajib kosong */
+ t.fields.forEach(f=>{if(f.wajib&&(Array.isArray(V[f.k])?!V[f.k].length:!V[f.k]))bad(f.k)});
+ if(S.tab=='kegiatan'&&V.mulai&&V.selesai&&V.selesai<=V.mulai)bad('selesai');
+ if(S.tab=='kegiatan'&&V.kuota&&!(+V.kuota>=1))bad('kuota');
+ if(V.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(V.email))bad('email');
+ /* UC-19 Exceptional 2: materi edukasi tanpa sumber tidak boleh diterbitkan */
+ if(S.tab=='edukasi'&&V._status=='Publik'&&!V.sumber){bad('sumber');toast('Penerbitan ditolak: materi edukasi wajib mencantumkan sumber')}
+ const b=document.querySelector('#form .fld.bad');if(b){b.querySelector('input,select,textarea,button').focus();if(!(S.tab=='edukasi'&&b.dataset.f=='sumber'))toast('Lengkapi kolom yang ditandai');return}
+ const x=Object.assign({},ubah||{},V);
+ if(!ubah)x.id={edukasi:'edu-',kegiatan:'kg-',rujukan:'rj-',aturan:'at-'}[S.tab]+Date.now().toString(36);
+ if(S.tab=='edukasi'){x.isi=MCKonten.teksKeIsi(V.isi);x.sumber=V.sumber?V.sumber.split('\n').map(s=>s.trim()).filter(Boolean):[];x.ico=x.ico&&ubah?x.ico:{Video:'vid','Tips Praktis':'bulb',Artikel:'book'}[x.jenis]}
+ if(S.tab=='kegiatan'){x.kuota=+V.kuota;x.terisi=ubah?Math.min(ubah.terisi||0,x.kuota):0;x._penulis=x.narasumber}
+ if(S.tab=='rujukan'){x.keahlian=V.keahlian.split(',').map(s=>s.trim()).filter(Boolean);['telp','wa','email','alamat'].forEach(k=>{if(!x[k]&&k!='alamat')x[k]='-'});if(!ubah)x._penulis='Sarah Lestari'}
+ if(S.tab=='aturan'&&!ubah)x._penulis='Sarah Lestari';
+ MCKonten.simpan(S.tab,x);tutup('mdl');render();
+ toast(x._status=='Publik'?(ubah?'Perubahan diterbitkan dan langsung tampil bagi Pengguna.':'Konten diterbitkan dan langsung tampil bagi Pengguna.'):'Tersimpan sebagai draf. Belum tampil bagi Pengguna.')}
+document.addEventListener('DOMContentLoaded',()=>{renderFilter();render();
+ $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{tab:b.dataset.t,kat:'',status:'',q:'',hal:1});$('q').value='';$('fStatus').value='';renderFilter();render()};
+ $('q').oninput=e=>{S.q=e.target.value.trim();S.hal=1;renderTabel()};$('fTopik').onchange=e=>{S.kat=e.target.value;S.hal=1;renderTabel()};$('fStatus').onchange=e=>{S.status=e.target.value;S.hal=1;renderTabel()};
+ $('hal').onclick=e=>{const b=e.target.closest('button');if(b){S.hal=+b.dataset.h;renderTabel()}};
+ $('tambah').onclick=()=>bukaForm(null);
+ $('tbl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit)bukaForm(b.dataset.edit);
+  if(b.dataset.hapus){hapusId=b.dataset.hapus;const x=MCKonten.semua(S.tab).find(y=>y.id==hapusId);$('hp-nama').innerHTML='<b>'+esc(x.judul||x.nama)+'</b>';$('mdlHapus').classList.add('open');document.body.style.overflow='hidden';$('hpYa').focus()}};
+ $('form').onsubmit=simpan;
+ const hapusTanda=e=>{const f=e.target.closest('.fld');f&&f.classList.remove('bad')};$('form').addEventListener('input',hapusTanda);$('form').addEventListener('change',hapusTanda);
+ $('form').addEventListener('click',e=>{const b=e.target.closest('.chips button');if(b){b.classList.toggle('on');b.closest('.fld').classList.remove('bad')}});
+ $('hpYa').onclick=()=>{MCKonten.hapus(S.tab,hapusId);tutup('mdlHapus');render();toast('Konten dihapus dari tampilan Pengguna.')};
+ ['mdl','mdlHapus'].forEach(m=>$(m).addEventListener('click',e=>{if(e.target==$(m)||e.target.closest('[data-tutup]'))tutup(m)}));
+ document.addEventListener('keydown',e=>{if(e.key=='Escape')['mdl','mdlHapus'].forEach(m=>$(m).classList.contains('open')&&tutup(m))})});
+})();
+</script></body></html>

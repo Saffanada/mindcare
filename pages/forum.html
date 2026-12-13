@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forum Komunitas - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="komunitas"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="crumb"><a href="komunitas.html"><i data-i="arrow" class="bk"></i>Kembali ke Komunitas</a><span>•</span><b id="crumbNama"></b></div>
+<section class="fr-head" id="kepala"></section>
+<div class="fr-grid"><div>
+ <div class="card fr-fil"><div class="fr-fil-a"><div class="seg fr-tab" id="tab"><button class="on" data-v="">Terbaru</button><button data-v="Pertanyaan">Pertanyaan</button><button data-v="Cerita">Cerita</button></div>
+  <label class="fr-cari"><i data-i="search"></i><input id="q" placeholder="Cari topik..." aria-label="Cari postingan"></label></div>
+  <div class="chips" id="topik"></div></div>
+ <div id="daftar"></div>
+</div>
+<aside class="fr-side">
+ <div class="card"><div class="fr-sh"><span class="fr-ic"><i data-i="shield"></i></span><div><b>Aturan Komunitas</b><small id="aturanNama"></small></div></div><ol class="fr-aturan" id="aturan"></ol></div>
+ <div class="card fr-fas"><span class="fr-ic"><i data-i="users"></i></span><div><b>Pendampingan Komunitas</b>Didampingi oleh tim fasilitator mahasiswa dan konselor pendamping MindCare.</div></div>
+ <div class="card"><div class="eb" style="color:#8A4B2F;display:flex;gap:6px;align-items:center"><i data-i="heart" style="width:14px"></i>Bantuan kapan saja</div><h4 class="fr-h4">Butuh ruang darurat atau pendengar sekarang?</h4><p class="sub">Jika beban terasa terlalu berat untuk ditanggung sendiri, kamu berhak mendapatkan dukungan profesional atau konselor dengan segera.</p>
+  <a class="btn fr-coklat" style="width:100%;margin-top:16px" href="rujukan-profesional.html"><i data-i="phone"></i>Lihat Layanan Profesional</a><p class="note-s" style="text-align:center">Dalam keadaan darurat, hubungi 112 atau IGD terdekat.</p></div>
+ <div class="fr-quote"><i data-i="lotus"></i>"Nilai akademismu tidak pernah mendefinisikan seluruh harga dirimu sebagai manusia."</div>
+</aside></div>
+</main></div></div>
+
+<!-- Modal Buat Postingan (UC-07, UC-09) -->
+<div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="bp-judul"><div class="mdl-box sm">
+<div class="mdl-h"><div style="display:flex;gap:12px"><span class="fr-ic"><i data-i="edit"></i></span><div><h2 id="bp-judul">Buat Postingan Baru</h2><p class="sub">Ruang berbagi di <b id="bp-kom" style="color:var(--gd)"></b></p></div></div><button class="mdl-x" data-tutup aria-label="Tutup">×</button></div>
+<form id="form" novalidate>
+ <div class="fld"><span class="eb">Jenis postingan</span><div class="fr-jenis" id="f-jenis"><button type="button" class="on" data-v="Cerita"><span class="rb"></span><b>Cerita</b><small>Bagikan perasaan atau pengalaman belajarmu.</small></button><button type="button" data-v="Pertanyaan"><span class="rb"></span><b>Pertanyaan</b><small>Minta saran atau sudut pandang teman sebaya.</small></button></div></div>
+ <div class="fld" data-f="topik"><span class="eb" style="display:flex;justify-content:space-between">Pilihan topik <em style="text-transform:none;letter-spacing:0">Pilih topik yang paling relevan</em></span><div class="chips" id="f-topik"></div><div class="err">Pilih satu topik.</div></div>
+ <label class="fld" data-f="judul"><span class="eb">Judul postingan</span><input id="f-judul" maxlength="120" placeholder="Ringkas topikmu..."><div class="err">Judul belum diisi.</div></label>
+ <label class="fld" data-f="isi"><span class="eb" style="display:flex;justify-content:space-between">Isi postingan <em style="text-transform:none;letter-spacing:0"><i data-i="heart" style="width:12px;vertical-align:-2px"></i> Gunakan bahasa yang saling menguatkan.</em></span><textarea id="f-isi" rows="6" placeholder="Bagikan pengalaman atau ajukan pertanyaan..."></textarea><div class="err">Isi postingan belum diisi.</div><small class="note-s" id="f-kata" style="display:block;text-align:right">0 / 1200 kata</small></label>
+ <div class="fr-anon"><div class="tog" style="margin:0;padding:0;background:none"><span class="fr-ic"><i data-i="eyeoff"></i></span><div><b style="font-size:15px">Posting sebagai anonim</b><p>Identitas publik tetap terlindungi</p></div><button type="button" class="sw on" id="f-anon" aria-label="Posting sebagai anonim"></button></div>
+  <div id="f-anon-info"><span class="tag" style="margin-top:12px"><i data-i="shield" style="width:12px;vertical-align:-2px"></i> Tampil sebagai: Anonim</span><p class="sub" style="margin-top:8px">Anggota lain tidak melihat namamu. Sistem tetap menyimpan hubungan akun dan postingan untuk moderasi dan keamanan.</p></div></div>
+ <div class="note" style="margin-top:14px"><i data-i="lotus"></i><span>MindCare adalah komunitas pemulihan. Segala bentuk perundungan, pemaksaan opini, atau ujaran kebencian akan diulas oleh moderator.</span></div>
+ <div class="fr-gagal" id="f-gagal" hidden><i data-i="alert"></i><span>Koneksi terputus. Tulisanmu masih tersimpan di formulir ini. Periksa koneksi lalu tekan Kirim lagi.</span></div>
+</form>
+<div class="fr-konf" id="konf" hidden><b>Buang tulisan ini?</b><span>Judul dan isi yang sudah kamu tulis akan hilang.</span><div><button class="btn ghost" type="button" id="konfLanjut">Lanjut menulis</button><button class="btn fr-coklat" type="button" id="konfBuang">Buang</button></div></div>
+<div class="mdl-f"><span class="sub" style="margin-right:auto;display:flex;gap:6px;align-items:center"><i data-i="shield" style="width:14px"></i>Aman &amp; Dimoderasi</span><button class="btn ghost" type="button" id="batal">Batal</button><button class="btn" type="submit" form="form">Kirim <i data-i="send" style="width:15px"></i></button></div>
+</div></div>
+
+<!-- Modal ajakan bergabung (UC-07 Exceptional 2) -->
+<div class="mdl" id="mdlGabung" role="dialog" aria-modal="true" aria-labelledby="gb-judul"><div class="mdl-box sm" style="max-width:460px;text-align:center">
+<span class="fr-ic" style="margin:0 auto 14px;width:52px;height:52px"><i data-i="users"></i></span><h2 id="gb-judul" style="font-size:22px;color:var(--gd)">Gabung dulu untuk menulis</h2>
+<p class="sub" style="margin:8px 0 20px">Hanya anggota <b id="gb-kom"></b> yang dapat membuat postingan. Kamu tetap bisa membaca dan memberi pelukan hangat tanpa bergabung.</p>
+<div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" type="button" data-tutup>Nanti saja</button><button class="btn" type="button" id="gbYa">Gabung &amp; Mulai Menulis</button></div></div></div>
+
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Forum Komunitas: UC-06 Membaca Diskusi, UC-07 Membuat Postingan, UC-09 Berbagi secara Anonim, UC-10 Melaporkan Konten */
+(()=>{
+const F=MCForum,esc=F.esc,$=id=>document.getElementById(id);
+const kid=new URLSearchParams(location.search).get('k')||'academic';
+const K=F.komunitas(kid)||F.komunitas('academic');
+const S={jenis:'',topik:'',q:''};
+document.title=K.nama+' - Forum MindCare';
+function renderKepala(){const ikut=F.anggota(K.id);
+ $('crumbNama').textContent=K.nama;
+ $('kepala').innerHTML=`<div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="tag"><i data-i="${K.ico}" style="width:12px;vertical-align:-2px"></i> ${esc(K.label)}</span><span class="sub" style="font-size:12px"><span class="fr-live"></span>Moderasi aktif</span></div>
+ <h1 style="font-size:32px;margin:12px 0 8px">${esc(K.nama)}</h1><p class="lead" style="font-size:15px;max-width:560px;margin:0">${esc(K.ringkas)}</p>
+ <div class="fr-stat"><span><i data-i="users"></i><b>${F.fmt(K.anggota+(ikut?1:0))}</b> anggota</span><span><i data-i="msg"></i><b>${K.aktif} diskusi aktif</b> hari ini</span>${ikut?'<span class="tag" style="background:var(--sand);color:var(--gd)">✓ Kamu anggota</span>':''}</div></div>
+ <div class="fr-act"><button class="btn ghost" id="gabung">${ikut?'<i data-i="logout"></i>Keluar Komunitas':'<i data-i="users"></i>Gabung Komunitas'}</button><button class="btn" id="buat"><i data-i="plus"></i>Buat Postingan</button></div>`;
+ icons($('kepala'))}
+function renderTopik(){$('topik').innerHTML=['',...K.topik].map(t=>`<button type="button" class="${S.topik==t?'on':''}" data-t="${esc(t)}">${t?esc(t):'Semua'}</button>`).join('')}
+function kartu(p){
+ if(p._sembunyi)return `<div class="fr-post fr-hidden"><i data-i="eyeoff"></i><div><b>Postingan ini disembunyikan moderator</b>Konten tidak tersedia karena melanggar aturan komunitas.</div></div>`;
+ const pk=F.sudahPeluk(p.id),sp=F.tersimpan(p.id);
+ return `<article class="fr-post" data-id="${p.id}"><div class="fr-ph">${F.avatar(p.penulis)}<div><b>${esc(p.penulis.nama)}</b> <span class="tag">${p.penulis.anon?'Anonim • ':''}${esc(p.penulis.label)}</span><small>${F.waktuLalu(p.waktu)}</small></div>
+  <span class="fr-tp">${esc(p.topik)}</span>${p.milikSaya?'<span class="tag" style="background:var(--peach);color:#8A4B2F">Postinganmu</span>':`<button class="fr-more" data-lapor="${p.id}" aria-label="Laporkan postingan" title="Laporkan"><i data-i="more"></i></button>`}</div>
+  <a href="postingan.html?id=${p.id}" class="fr-tl"><span class="fr-jn">${esc(p.jenis)}</span><h3>${esc(p.judul)}</h3><p>${esc(p.isi[0])}</p></a>
+  <div class="fr-ft"><button class="fr-pill${pk?' on':''}" data-peluk="${p.id}" aria-pressed="${pk}"><i data-i="heart"></i><b>${F.jumlahPeluk(p)}</b> pelukan hangat</button><a class="fr-pill" href="postingan.html?id=${p.id}#komentar"><i data-i="msg"></i><b>${p._komentar}</b> komentar</a><button class="fr-sv${sp?' on':''}" data-simpan="${p.id}" aria-label="Simpan refleksi" title="${sp?'Tersimpan':'Simpan'}"><i data-i="mark"></i></button></div></article>`}
+function renderDaftar(){
+ if(!navigator.onLine){$('daftar').innerHTML=`<div class="empty" style="margin-top:20px"><b>Forum belum bisa dimuat</b>Koneksi internet terputus. Periksa koneksimu, lalu coba lagi.<div class="fl"><button class="btn" id="cobaLagi">Coba lagi</button></div></div>`;return}
+ const q=S.q.toLowerCase();
+ const L=F.postingan(K.id).filter(p=>(!S.jenis||p.jenis==S.jenis)&&(!S.topik||p.topik==S.topik)&&(!q||(p.judul+' '+p.isi.join(' ')+' '+p.topik).toLowerCase().includes(q)));
+ $('daftar').innerHTML=L.length?L.map(kartu).join('')+`<div class="fr-end"><span><i data-i="check"></i></span>Kamu telah melihat semua kiriman terbaru hari ini.<small>Bernapaslah sejenak sebelum melanjutkan.</small></div>`
+  :`<div class="empty" style="margin-top:20px"><b>Belum ada postingan yang cocok</b>Coba kata kunci atau topik lain, atau mulai percakapan baru.<div class="fl"><button class="btn ghost" id="reset">Tampilkan semua</button><button class="btn" data-buat>Buat Postingan</button></div></div>`;
+ icons($('daftar'))}
+function renderAturan(){$('aturanNama').textContent=K.nama;$('aturan').innerHTML=MCKonten.publik('aturan').map(a=>`<li><b>${esc(a.judul)}</b>${esc(a.isi)}</li>`).join('')}
+
+/* ---------- Buat Postingan ---------- */
+const jumlahKata=t=>(t.trim().match(/\S+/g)||[]).length;
+const ada=()=>$('f-judul').value.trim()||$('f-isi').value.trim();
+function bukaForm(){
+ if(!F.anggota(K.id)){$('gb-kom').textContent=K.nama;bukaModal('mdlGabung');return}
+ $('form').reset();document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));$('f-gagal').hidden=true;$('konf').hidden=true;
+ $('bp-kom').textContent=K.nama;document.querySelectorAll('#f-jenis button').forEach((b,i)=>b.classList.toggle('on',i==0));
+ $('f-topik').innerHTML=K.topik.map(t=>`<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+ const an=F.saya().anonimBawaan;$('f-anon').classList.toggle('on',an);$('f-anon-info').hidden=!an;$('f-kata').textContent='0 / 1200 kata';
+ bukaModal('mdl');$('f-judul').focus()}
+function bukaModal(id){$(id).classList.add('open');document.body.style.overflow='hidden'}
+function tutupModal(id){$(id).classList.remove('open');document.body.style.overflow=''}
+function batal(){if(ada()){$('konf').hidden=false;$('konfLanjut').focus()}else tutupModal('mdl')}
+function kirim(e){e.preventDefault();document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));$('f-gagal').hidden=true;
+ const d={k:K.id,jenis:document.querySelector('#f-jenis .on').dataset.v,topik:(document.querySelector('#f-topik .on')||{}).dataset?.v||'',judul:$('f-judul').value.trim(),isi:$('f-isi').value.trim(),anonim:$('f-anon').classList.contains('on')};
+ const bad=f=>document.querySelector(`#form .fld[data-f="${f}"]`).classList.add('bad');
+ if(!d.topik)bad('topik');if(!d.judul)bad('judul');if(!d.isi)bad('isi');
+ if(jumlahKata(d.isi)>1200){bad('isi');toast('Isi postingan maksimal 1200 kata')}
+ if(document.querySelector('#form .fld.bad')){toast('Lengkapi kolom yang ditandai');return}
+ if(!navigator.onLine){$('f-gagal').hidden=false;icons($('f-gagal'));return}
+ F.tambahPost(d);tutupModal('mdl');S.jenis='';S.topik='';S.q='';$('q').value='';document.querySelectorAll('#tab button').forEach((b,i)=>b.classList.toggle('on',i==0));renderTopik();renderDaftar();
+ toast(d.anonim?'Postingan terbit sebagai Anonim.':'Postingan terbit di forum.');window.scrollTo({top:document.querySelector('.fr-grid').offsetTop-80,behavior:'smooth'})}
+
+document.addEventListener('DOMContentLoaded',()=>{
+ renderKepala();renderTopik();renderAturan();renderDaftar();
+ $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tab button').forEach(x=>x.classList.toggle('on',x==b));S.jenis=b.dataset.v;renderDaftar()};
+ $('topik').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.topik=b.dataset.t;renderTopik();renderDaftar()};
+ $('q').oninput=e=>{S.q=e.target.value.trim();renderDaftar()};
+ document.querySelector('main').addEventListener('click',e=>{const t=e.target.closest('button,[data-buat]');if(!t)return;
+  if(t.id=='buat'||t.hasAttribute('data-buat'))return bukaForm();
+  if(t.id=='gabung'){if(F.anggota(K.id)){F.keluar(K.id);toast('Kamu keluar dari '+K.nama)}else{F.gabung(K.id);toast('Berhasil bergabung ke '+K.nama)}renderKepala();return}
+  if(t.id=='reset'){S.jenis='';S.topik='';S.q='';$('q').value='';document.querySelectorAll('#tab button').forEach((b,i)=>b.classList.toggle('on',i==0));renderTopik();renderDaftar();return}
+  if(t.id=='cobaLagi'){renderDaftar();return}
+  if(t.dataset.peluk){const on=F.togglePeluk(t.dataset.peluk);toast(on?'Pelukan hangat terkirim':'Pelukan hangat dibatalkan');renderDaftar();return}
+  if(t.dataset.simpan){const on=F.toggleSimpan(t.dataset.simpan);toast(on?'Disimpan ke refleksimu':'Dihapus dari simpanan');renderDaftar();return}
+  if(t.dataset.lapor){F.laporkan('postingan',t.dataset.lapor);return}});
+ window.addEventListener('online',renderDaftar);window.addEventListener('offline',renderDaftar);
+ /* modal buat postingan */
+ $('form').onsubmit=kirim;$('batal').onclick=batal;
+ const hapusTanda=e=>{const f=e.target.closest('.fld');f&&f.classList.remove('bad')};$('form').addEventListener('input',hapusTanda);
+ $('mdl').addEventListener('click',e=>{if(e.target==$('mdl')||e.target.closest('[data-tutup]'))batal()});
+ $('konfLanjut').onclick=()=>{$('konf').hidden=true};$('konfBuang').onclick=()=>{$('konf').hidden=true;tutupModal('mdl')};
+ $('f-jenis').onclick=e=>{const b=e.target.closest('button');if(b)document.querySelectorAll('#f-jenis button').forEach(x=>x.classList.toggle('on',x==b))};
+ $('f-topik').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#f-topik button').forEach(x=>x.classList.toggle('on',x==b));b.closest('.fld').classList.remove('bad')};
+ $('f-anon').onclick=()=>{const on=$('f-anon').classList.toggle('on');$('f-anon-info').hidden=!on};
+ $('f-isi').oninput=()=>{const n=jumlahKata($('f-isi').value);$('f-kata').textContent=n+' / 1200 kata';$('f-kata').style.color=n>1200?'#B4553F':''};
+ /* modal gabung */
+ $('mdlGabung').addEventListener('click',e=>{if(e.target==$('mdlGabung')||e.target.closest('[data-tutup]'))tutupModal('mdlGabung')});
+ $('gbYa').onclick=()=>{F.gabung(K.id);tutupModal('mdlGabung');renderKepala();toast('Berhasil bergabung ke '+K.nama);bukaForm()};
+ document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if($('mdl').classList.contains('open'))batal();if($('mdlGabung').classList.contains('open'))tutupModal('mdlGabung')});
+ if(location.hash=='#buat')bukaForm();
+});
+})();
+</script></body></html>

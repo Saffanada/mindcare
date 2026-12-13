@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antrean Laporan - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="admin-laporan" data-role="staf"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="top2" style="align-items:flex-end"><div><div class="eb" style="display:flex;gap:6px;align-items:center;color:#3b4240"><i data-i="shield" style="width:14px"></i>Moderasi harmonis &amp; etis</div><h1 style="font-size:32px;margin:8px 0 4px">Antrean Laporan Komunitas</h1><p class="sub" style="font-size:15px">Tinjau konten dan interaksi yang dilaporkan anggota.</p></div>
+<div style="display:flex;gap:10px;align-items:center"><span class="pill2" id="beban"></span><button class="btn ghost" id="segarkan"><i data-i="refresh"></i>Segarkan</button></div></div>
+<div class="ad-stats" id="stats"></div>
+<section class="card ad-card">
+ <div class="ad-tools"><div class="seg ad-tabs" id="tab"></div><label class="ad-sort">Urutan: <select id="urut"><option value="lama">Terlama (prioritas tanggap)</option><option value="baru">Terbaru</option></select></label></div>
+ <div class="ad-fil"><label class="fr-cari"><i data-i="search"></i><input id="q" placeholder="Cari ID, konten, atau komunitas..." aria-label="Cari laporan"></label><select id="fKom" aria-label="Komunitas"><option value="">Semua komunitas</option></select><select id="fAl" aria-label="Alasan"><option value="">Semua alasan</option></select></div>
+ <div class="ad-tw"><table class="ad-tbl" id="tbl"><thead><tr><th>ID laporan</th><th>Cuplikan konten</th><th>Komunitas</th><th>Alasan laporan</th><th>Tanggal &amp; waktu</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+ <div class="ad-pg"><span class="sub" id="info"></span><div id="hal"></div></div>
+</section>
+<div class="ad-prinsip"><span class="fr-ic" style="background:var(--g);color:#fff"><i data-i="heart"></i></span><div><b>Prinsip Komunikasi Pemulihan</b>Moderasi MindCare memulihkan ruang aman tanpa menghakimi pribadi. Gunakan pendekatan edukatif sebelum menerapkan sanksi atau pembatasan.</div><a class="btn" style="background:#fff;color:var(--gd)" href="admin-ringkasan.html#etika">Baca Panduan Etik</a></div>
+</main></div></div>
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Antrean Laporan (UC-18 Normal 1): daftar laporan dengan pencarian, filter status, komunitas, dan alasan. */
+(()=>{
+const F=MCForum,esc=F.esc,$=id=>document.getElementById(id);
+const S={status:'',q:new URLSearchParams(location.search).get('q')||'',kom:'',al:'',urut:'lama',hal:1},PER=6;
+const STATUS={menunggu:['Menunggu','pc'],ditinjau:['Ditinjau',''],selesai:['Selesai','gr']};
+const potong=(s,n)=>s.length>n?s.slice(0,n).trim()+'…':s;
+function cuplikan(l){const t=F.target(l);if(t.dihapus)return{teks:'(Konten sudah dihapus penulis)',oleh:'Penulis: tidak tersedia'};
+ return{teks:potong(t.tipe=='postingan'?t.item.judul+' — '+t.item.isi[0]:t.item.isi,90),oleh:(t.item.penulis.anon?'Anonim '+t.item.penulis.akun:t.item.penulis.nama+' '+t.item.penulis.akun)+' • '+(t.tipe=='postingan'?'postingan':'komentar')}}
+const sub=l=>l.status=='selesai'?'Tindakan: '+F.TINDAKAN[l.keputusan.tindakan]:l.status=='ditinjau'?'Tinjauan: '+(l.peninjau||'-'):'Oleh: '+cuplikan(l).oleh;
+function renderStats(){const L=F.laporan(),c=s=>L.filter(l=>l.status==s).length,m=c('menunggu'),d=c('ditinjau'),s=c('selesai');
+ const kartu=(ic,lbl,v,ket,w,ik)=>`<div class="ad-st"><div class="hd"><span>${lbl}</span><span class="ad-sic" style="${ik||''}"><i data-i="${ic}"></i></span></div><div class="ad-v"><b>${v}</b><span class="sub" style="font-size:12px">${ket}</span></div><div class="ad-bar"><i style="width:${w}%;${ic=='hourglass'?'background:#7A3E22':''}"></i></div></div>`;
+ $('stats').innerHTML=kartu('hourglass','Menunggu Tindakan',m,'perlu ditanggapi',Math.min(100,m*10),'background:var(--peach);color:#8A4B2F')+kartu('eye','Sedang Ditinjau Tim',d,'oleh staf aktif',Math.min(100,d*15))+kartu('check','Terselesaikan',s,Math.round(s/Math.max(1,L.length)*100)+'% dari semua laporan',Math.round(s/Math.max(1,L.length)*100))+
+  `<div class="ad-st ad-harmoni"><div><span class="sub">Tingkat Harmoni</span><b>Ruang Teduh</b><small>98,4% diskusi berlangsung suportif</small></div><span class="ad-ring">98%</span></div>`;
+ $('beban').innerHTML=`<i data-i="flag" style="width:14px;vertical-align:-2px;color:#8A4B2F"></i> Beban antrean: <b>${m} menunggu</b>`;
+ $('tab').innerHTML=[['','Semua',L.length],['menunggu','Menunggu respon',m],['ditinjau','Dalam peninjauan',d],['selesai','Selesai',s]].map(([v,t,n])=>`<button class="${S.status==v?'on':''}" data-v="${v}">${t} <span class="ad-n">${n}</span></button>`).join('');
+ icons($('stats'));icons($('beban'))}
+function renderTabel(){const q=S.q.toLowerCase();
+ let L=F.laporan().filter(l=>(!S.status||l.status==S.status)&&(!S.kom||l.kid==S.kom)&&(!S.al||l.alasan==S.al)&&(!q||[l.id,l.komunitas,l.alasan,cuplikan(l).teks,cuplikan(l).oleh].join(' ').toLowerCase().includes(q)));
+ /* Prioritas tanggap: laporan krisis dulu, lalu menunggu (terlama dulu), dalam peninjauan, dan terakhir yang selesai */
+ const urutan=l=>l.status=='menunggu'?(l.krisis?0:1):l.status=='ditinjau'?2:3;
+ L.sort((a,b)=>S.urut=='baru'?b.waktu.localeCompare(a.waktu):urutan(a)-urutan(b)||a.waktu.localeCompare(b.waktu));
+ const n=L.length,hal=Math.max(1,Math.ceil(n/PER));S.hal=Math.min(S.hal,hal);const H=L.slice((S.hal-1)*PER,S.hal*PER);
+ $('tbl').tBodies[0].innerHTML=H.length?H.map(l=>{const c=cuplikan(l),st=STATUS[l.status],tgl=new Date(l.waktu);
+  const aksi=l.status=='menunggu'?`<a class="btn ad-sm${l.krisis?' fr-coklat':''}" href="admin-tinjau.html?id=${l.id}">${l.krisis?'Eskalasi !':'Tinjau Laporan'}</a>`:l.status=='ditinjau'?`<a class="btn ad-sm ghost" href="admin-tinjau.html?id=${l.id}">Lanjutkan Tinjauan</a>`:`<a class="btn ad-sm ghost" href="admin-tinjau.html?id=${l.id}"><i data-i="eye" style="width:14px"></i>Lihat Riwayat</a>`;
+  return `<tr class="${l.status=='selesai'?'ad-done':''}"><td><a class="ad-id" href="admin-tinjau.html?id=${l.id}">#${l.id}</a>${l.dariSaya?'<small>Laporan baru</small>':''}</td><td class="ad-q">"${esc(c.teks)}"<small>${esc(sub(l))}</small></td><td><span class="ad-dot gr">${esc(l.komunitas)}</span></td><td><span class="ad-pill ${l.alasan=='Informasi menyesatkan'||l.krisis?'pc':''}">${l.krisis?'Butuh dukungan krisis':esc(l.alasan)}</span></td>
+  <td style="white-space:nowrap">${tgl.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}<small>${tgl.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} WIB</small></td><td><span class="ad-pill ${st[1]}">● ${st[0]}</span></td><td style="text-align:right">${aksi}</td></tr>`}).join('')
+  :`<tr><td colspan="7"><div class="empty"><b>Tidak ada laporan yang cocok</b>Ubah kata kunci atau filter untuk melihat laporan lain.<div class="fl"><button class="btn ghost" id="reset">Hapus filter</button></div></div></td></tr>`;
+ $('info').innerHTML=n?`Menampilkan <b>${(S.hal-1)*PER+1}–${Math.min(n,S.hal*PER)}</b> dari <b>${n}</b> laporan`:'';
+ $('hal').innerHTML=hal>1?`<button data-h="${S.hal-1}" ${S.hal==1?'disabled':''}>‹ Sebelumnya</button>${Array.from({length:hal},(_,i)=>`<button data-h="${i+1}" class="${S.hal==i+1?'on':''}">${i+1}</button>`).join('')}<button data-h="${S.hal+1}" ${S.hal==hal?'disabled':''}>Berikutnya ›</button>`:'';
+ icons($('tbl'))}
+function render(){renderStats();renderTabel()}
+document.addEventListener('DOMContentLoaded',()=>{
+ F.KOMUNITAS.forEach(k=>$('fKom').add(new Option(k.nama,k.id)));F.ALASAN.forEach(a=>$('fAl').add(new Option(a[0],a[0])));$('q').value=S.q;render();
+ $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.status=b.dataset.v;S.hal=1;render()};
+ $('q').oninput=e=>{S.q=e.target.value.trim();S.hal=1;renderTabel()};
+ $('fKom').onchange=e=>{S.kom=e.target.value;S.hal=1;renderTabel()};$('fAl').onchange=e=>{S.al=e.target.value;S.hal=1;renderTabel()};$('urut').onchange=e=>{S.urut=e.target.value;renderTabel()};
+ $('hal').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.hal=+b.dataset.h;renderTabel()};
+ $('tbl').onclick=e=>{if(e.target.closest('#reset')){Object.assign(S,{status:'',q:'',kom:'',al:'',hal:1});$('q').value='';$('fKom').value='';$('fAl').value='';render()}};
+ $('segarkan').onclick=()=>{render();toast('Antrean diperbarui')};
+ window.addEventListener('storage',render)});
+})();
+</script></body></html>

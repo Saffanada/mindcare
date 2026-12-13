@@ -13,7 +13,7 @@
 </section>
 <article class="ed-read" id="baca" hidden></article>
 </main></div></div>
-<script src="../js/main.js"></script><script>
+<script src="../js/konten.js"></script><script src="../js/main.js"></script><script>
 /* Halaman Edukasi (UC-13). Materi masih data contoh di bawah; nanti diganti data dari Admin (UC-19). */
 (()=>{
 I.play='<path d="M8 5v14l11-7z"/>';
@@ -22,65 +22,7 @@ const muat=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WARNA={'Stres':['#7FA595','#C9DCCF'],'Kecemasan':['#86AA9E','#DCEAE3'],'Burnout':['#C49A82','#F1DDD0'],'Gaya Hidup Sehat':['#98B394','#E3EAD2']};
-const M=[
-{id:'lelah-burnout',jenis:'Artikel',topik:'Burnout',waktu:'4 mnt baca',ico:'batt',judul:'Mengenal Perbedaan Lelah Biasa dan Burnout',
- ringkas:'Lelah biasa membaik setelah istirahat, sedangkan burnout bertahan lebih lama dan terkait stres yang menumpuk. Kenali bedanya agar kamu tahu langkah berikutnya.',
- isi:['Hampir semua orang pernah merasa lelah setelah minggu yang padat. Rasa lelah seperti ini biasanya membaik setelah tidur cukup, akhir pekan yang tenang, atau libur singkat.',
- 'Burnout berbeda. Organisasi Kesehatan Dunia (WHO) memasukkan burnout ke dalam ICD-11 sebagai fenomena yang berkaitan dengan pekerjaan, bukan sebagai kondisi medis. Burnout muncul dari stres kerja yang menumpuk dan tidak berhasil dikelola.',
- {h:'Tiga ciri burnout menurut WHO'},{ol:['Perasaan kehabisan energi atau kelelahan yang mendalam.','Jarak mental dari pekerjaan, atau perasaan negatif dan sinis terhadapnya.','Menurunnya efektivitas dalam bekerja.']},
- 'Istilah ini secara resmi mengacu pada konteks pekerjaan. Banyak mahasiswa juga menggambarkan pola serupa saat beban akademik menumpuk, sehingga langkah-langkah di bawah tetap relevan.',
- {h:'Langkah kecil yang bisa dicoba'},{ul:['Ambil jeda singkat di sela pekerjaan, bukan hanya di akhir hari.','Tetapkan jam selesai bekerja atau belajar, lalu patuhi semampunya.','Bicarakan beban yang terlalu berat dengan atasan, dosen, atau teman yang kamu percaya.','Perhatikan tidur, makan, dan gerak tubuh sebagai dasar energimu.']},
- 'Jika kelelahan menetap berminggu-minggu, mengganggu aktivitas sehari-hari, atau disertai perasaan putus asa, pertimbangkan untuk berbicara dengan tenaga profesional.'],
- sumber:['World Health Organization. (2019). Burn-out an “occupational phenomenon”: International Classification of Diseases.']},
-{id:'kalimat-lembut',jenis:'Tips Praktis',topik:'Stres',waktu:'3 mnt baca',ico:'heart',judul:'5 Kalimat Lembut untuk Diri Sendiri Saat Merasa Gagal',
- ringkas:'Cara kita berbicara pada diri sendiri memengaruhi cara kita bangkit. Coba lima kalimat ini saat hari tidak berjalan sesuai rencana.',
- isi:['Saat gagal atau tertinggal, banyak orang langsung mengkritik dirinya dengan keras. Peneliti Kristin Neff menyebut alternatifnya sebagai self-compassion, yaitu bersikap baik pada diri sendiri, menyadari bahwa kesulitan juga dialami banyak orang, dan mengamati perasaan tanpa tenggelam di dalamnya.',
- {h:'Lima kalimat yang bisa kamu ucapkan'},{ol:['“Ini memang berat, dan wajar kalau aku merasa kecewa.”','“Banyak orang juga pernah ada di titik ini. Aku tidak sendirian.”','“Satu hasil tidak menentukan seluruh diriku.”','“Apa satu langkah kecil yang bisa kulakukan hari ini?”','“Aku boleh beristirahat dulu sebelum mencoba lagi.”']},
- 'Kalimat-kalimat ini tidak menghapus masalah, tetapi memberi ruang untuk berpikir lebih jernih. Pilih satu yang paling terasa cocok, lalu tulis di catatan Mood Tracker-mu.'],
- sumber:['Neff, K. D. (2003). Self-compassion: An alternative conceptualization of a healthy attitude toward oneself. Self and Identity, 2(2), 85–101.']},
-{id:'menemani-teman',jenis:'Artikel',topik:'Kecemasan',waktu:'5 mnt baca',ico:'users',judul:'Cara Menemani Teman yang Sedang Cemas',
- ringkas:'Kamu tidak perlu menjadi ahli untuk membantu. Hadir, mendengar, dan tidak menghakimi sering kali sudah sangat berarti.',
- isi:['Cemas adalah respons yang wajar terhadap situasi yang menekan. Namun, ketika kecemasan terasa berlebihan, berlangsung lama, dan mengganggu kegiatan sehari-hari, seseorang mungkin membutuhkan bantuan profesional.',
- {h:'Yang bisa kamu lakukan'},{ul:['Dengarkan tanpa buru-buru memberi solusi. Kalimat seperti “Aku di sini, ceritakan saja” membantu temanmu merasa aman.','Tanyakan apa yang ia butuhkan saat itu, misalnya ditemani, dialihkan, atau dibiarkan tenang sejenak.','Hindari kalimat yang meremehkan seperti “Ah, itu cuma pikiranmu.”','Tawarkan bantuan praktis, misalnya menemaninya berjalan sebentar atau mengambilkan air minum.','Jika kecemasannya menetap, ajak ia menghubungi tenaga profesional dan tawarkan diri untuk menemani.']},
- {h:'Jaga dirimu juga'},'Menemani orang lain bisa melelahkan. Kamu boleh menetapkan batas dan meminta dukungan untuk dirimu sendiri.'],
- sumber:['World Health Organization. (2023). Anxiety disorders [Fact sheet].']},
-{id:'napas-perlahan',jenis:'Video',topik:'Kecemasan',waktu:'2 mnt tonton',ico:'wind',judul:'Latihan Napas Perlahan Dua Menit',
- ringkas:'Panduan singkat bernapas perlahan dengan hembusan yang lebih panjang. Cocok sebelum presentasi, ujian, atau saat pikiran terasa penuh.',
- isi:['Video ini memandu latihan napas sederhana yang bisa dilakukan di mana saja. Berikut langkah-langkahnya jika kamu ingin mencoba tanpa video.',
- {ol:['Duduk dengan nyaman dan letakkan kedua kaki di lantai.','Tarik napas perlahan lewat hidung sambil menghitung sampai empat.','Hembuskan perlahan lewat mulut sambil menghitung sampai enam.','Ulangi selama sekitar dua menit, lalu perhatikan perubahan di tubuhmu.']},
- 'Penelitian menunjukkan bahwa bernapas perlahan berkaitan dengan rasa lebih tenang dan rileks. Hentikan latihan jika kamu merasa pusing, lalu bernapaslah seperti biasa.'],
- sumber:['Zaccaro, A., Piarulli, A., Laurino, M., Garbella, E., Menicucci, D., Neri, B., & Gemignani, A. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.']},
-{id:'ritme-skripsi',jenis:'Tips Praktis',topik:'Stres',waktu:'4 mnt baca',ico:'cap',judul:'Mengatur Ritme Belajar Saat Mengerjakan Skripsi',
- ringkas:'Skripsi terasa lebih ringan saat dipecah menjadi langkah kecil. Coba ritme kerja yang realistis dan beri ruang untuk istirahat.',
- isi:['Tugas besar yang tidak jelas ujungnya mudah membuat kita menunda. Kuncinya adalah membuat tugas itu terasa bisa dimulai hari ini.',
- {ol:['Pecah pekerjaan menjadi langkah kecil, misalnya “menulis tiga paragraf latar belakang”, bukan “mengerjakan bab 1”.','Kerjakan dalam blok fokus sekitar 25–50 menit, lalu ambil jeda singkat.','Tetapkan target harian yang realistis dan catat kemajuan sekecil apa pun.','Sampaikan kendala ke dosen pembimbing lebih awal, sebelum menumpuk.','Jaga rutinitas dasar seperti tidur, makan, dan bergerak, karena energi pikiran bergantung padanya.']},
- 'Jika stres terasa terus meningkat dan sulit dikendalikan, berbagi di komunitas Academic Stress Support atau berbicara dengan konselor kampus bisa membantu.'],
- sumber:['World Health Organization. (2023). Stress [Questions and answers].']},
-{id:'tidur-mood',jenis:'Artikel',topik:'Gaya Hidup Sehat',waktu:'4 mnt baca',ico:'moon',judul:'Tidur Cukup dan Suasana Hati',
- ringkas:'Kurang tidur membuat emosi lebih mudah naik turun. Kenali kebutuhan tidurmu dan kebiasaan kecil yang membantu tidur lebih nyenyak.',
- isi:['Setelah tidur yang buruk, banyak orang merasa lebih mudah tersinggung, sulit berkonsentrasi, dan cepat lelah. Tidur yang cukup membantu tubuh dan pikiran memulihkan diri.',
- 'American Academy of Sleep Medicine dan Sleep Research Society menyarankan orang dewasa tidur 7 jam atau lebih setiap malam secara teratur.',
- {h:'Kebiasaan yang membantu'},{ul:['Tidur dan bangun pada jam yang kurang lebih sama setiap hari, termasuk akhir pekan.','Kurangi penggunaan layar ponsel menjelang tidur.','Batasi kopi atau minuman berkafein pada sore dan malam hari.','Jika pikiran terasa penuh, tuliskan dulu di catatan sebelum berbaring.']},
- 'Jika sulit tidur berlangsung lama dan mengganggu aktivitas, konsultasikan dengan tenaga kesehatan.'],
- sumber:['Watson, N. F., Badr, M. S., Belenky, G., et al. (2015). Recommended amount of sleep for a healthy adult: A joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. Sleep, 38(6), 843–844.']},
-{id:'batas-kerja',jenis:'Video',topik:'Burnout',waktu:'6 mnt tonton',ico:'brief',judul:'Menetapkan Batas Kerja yang Sehat',
- ringkas:'Video singkat tentang cara menjaga jam kerja, notifikasi, dan kapasitas diri agar energi tidak habis.',
- isi:['Pekerjaan yang terus terbawa ke luar jam kerja membuat tubuh sulit beristirahat. Video ini membahas cara sederhana menjaga batas tersebut.',
- {h:'Poin penting dalam video'},{ul:['Tentukan jam selesai bekerja dan beri tahu rekan atau kelompokmu.','Matikan notifikasi kerja atau tugas kelompok di luar jam yang disepakati.','Sampaikan kapasitasmu dengan jujur sebelum menerima tugas tambahan.','Jadwalkan waktu istirahat seperti kamu menjadwalkan rapat.']},
- 'WHO menyebut beban kerja berlebih dan jam kerja yang panjang atau tidak fleksibel sebagai risiko bagi kesehatan mental di tempat kerja.'],
- sumber:['World Health Organization. (2024). Mental health at work [Fact sheet].']},
-{id:'jalan-santai',jenis:'Tips Praktis',topik:'Gaya Hidup Sehat',waktu:'3 mnt baca',ico:'walk',judul:'Jalan Santai 10 Menit untuk Menjernihkan Pikiran',
- ringkas:'Gerak ringan bisa menjadi jeda yang menyegarkan. Mulai dari sepuluh menit, tanpa target berat.',
- isi:['Aktivitas fisik tidak harus berupa olahraga berat. Jalan santai di sekitar rumah atau kampus sudah termasuk gerak yang bermanfaat.',
- 'WHO menyarankan orang dewasa melakukan aktivitas fisik intensitas sedang 150–300 menit per minggu. Aktivitas fisik juga dikaitkan dengan berkurangnya gejala depresi dan kecemasan.',
- {ol:['Pilih waktu yang mudah, misalnya setelah makan siang atau sore hari.','Mulai dari sepuluh menit dan tambah perlahan jika terasa nyaman.','Perhatikan sekitarmu, misalnya suara, warna, dan napasmu.','Ajak teman jika ingin sekalian mengobrol.']}],
- sumber:['World Health Organization. (2020). WHO guidelines on physical activity and sedentary behaviour.']},
-{id:'tanda-stres',jenis:'Artikel',topik:'Stres',waktu:'5 mnt baca',ico:'bulb',judul:'Mengenali Tanda Stres Akademik Sejak Dini',
- ringkas:'Stres sering datang perlahan. Kenali tandanya pada tubuh, pikiran, dan kebiasaan agar kamu bisa mengambil jeda lebih awal.',
- isi:['Stres adalah respons alami saat kita menghadapi tuntutan atau tekanan. Sedikit stres bisa membantu kita fokus, tetapi stres yang terus menumpuk dapat memengaruhi kesehatan fisik dan mental.',
- {h:'Tanda yang sering muncul'},{ul:['Sulit tidur atau tidur tidak nyenyak.','Sulit berkonsentrasi dan mudah lupa.','Mudah tersinggung atau merasa cemas tanpa sebab yang jelas.','Menunda tugas lebih sering dari biasanya.','Menarik diri dari teman atau kegiatan yang biasanya disukai.']},
- 'Mencatat mood setiap hari dapat membantumu melihat pola ini lebih cepat. Jika tanda-tanda tersebut menetap dan mengganggu, jangan ragu mencari bantuan.'],
- sumber:['World Health Organization. (2023). Stress [Questions and answers].']}];
+const M=MCKonten.publik('edukasi');
 const F={jenis:'',topik:'',q:''};
 const $=id=>document.getElementById(id);
 const dibaca=()=>muat(KEY,[]);

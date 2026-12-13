@@ -29,7 +29,7 @@
 </form>
 <div class="mdl-f"><button class="btn ghost" type="button" id="batal">Batal</button><button class="btn" type="submit" form="form" id="pub"><i data-i="check"></i>Publikasikan</button></div>
 </div></div>
-<script src="../js/main.js"></script><script>
+<script src="../js/konten.js"></script><script src="../js/main.js"></script><script>
 /* Halaman Kegiatan (UC-14 Mendaftar Kegiatan, UC-15 Membuat Kegiatan). Data contoh + localStorage, belum ada database. */
 (()=>{
 const KEY_SAYA='mindcare_kegiatan_saya',KEY_BARU='mindcare_kegiatan_buatan';
@@ -43,14 +43,7 @@ const sabtu=(()=>{const n=(6-new Date().getDay()+7)%7;return n<2?n+7:n})();
 const JENIS=['Webinar','Sharing Session','Workshop','Diskusi Kelompok'];
 const GAYA={'Webinar':['vid','#2F6B62','#8DB8A8'],'Sharing Session':['chat','#7FA595','#CDE1D5'],'Workshop':['doc','#C49A82','#F1DDD0'],'Diskusi Kelompok':['users','#8FA89A','#E4EAD9']};
 const MEET='Google Meet (tautan dikirim ke pendaftar)';
-const CONTOH=[
-{id:'k1',jenis:'Sharing Session',judul:'Mindful Breathing Bersama',tgl:hari(1),mulai:'19:30',selesai:'20:30',format:'Daring',tempat:MEET,narasumber:'Fasilitator Sebaya MindCare',komunitas:'Anxiety Support Group',kuota:40,terisi:23,desk:'Sesi latihan napas dan berbagi cerita singkat untuk meredakan ketegangan setelah hari yang padat. Kamera boleh dimatikan.'},
-{id:'k2',jenis:'Diskusi Kelompok',judul:'Mengurai Beban Overthinking Skripsi',tgl:hari(sabtu),mulai:'10:00',selesai:'11:30',format:'Daring',tempat:MEET,narasumber:'Siti Rahma, S.Psi.',komunitas:'Academic Stress Support',kuota:12,terisi:10,desk:'Lingkar diskusi kecil untuk mahasiswa tingkat akhir. Peserta berbagi cara menghadapi pikiran yang terus berputar soal skripsi, dipandu fasilitator.'},
-{id:'k3',jenis:'Webinar',judul:'Mengenal Burnout pada Mahasiswa dan Pekerja Muda',tgl:hari(5),mulai:'19:00',selesai:'20:30',format:'Daring',tempat:'Zoom Webinar',narasumber:'Dr. Arina Savitri, M.Psi., Psikolog',komunitas:'Burnout Recovery',kuota:200,terisi:134,desk:'Webinar tentang ciri burnout, bedanya dengan lelah biasa, dan langkah awal pemulihan. Tersedia sesi tanya jawab anonim.'},
-{id:'k4',jenis:'Workshop',judul:'Menulis Jurnal Refleksi untuk Pemula',tgl:hari(8),mulai:'15:30',selesai:'17:00',format:'Tatap muka',tempat:'Ruang Serbaguna Perpustakaan Kampus, Surabaya',narasumber:'Budi Santoso, M.Psi.',komunitas:'Healthy Lifestyle Community',kuota:30,terisi:30,desk:'Workshop praktik menulis jurnal sederhana untuk mengenali pola emosi. Alat tulis disediakan.'},
-{id:'k5',jenis:'Diskusi Kelompok',judul:'Lingkar Dengar: Ekspektasi Keluarga dan Pilihan Karier',tgl:hari(12),mulai:'19:30',selesai:'21:00',format:'Daring',tempat:MEET,narasumber:'Fara Pratama (Peer Mentor)',komunitas:'First Jobber & Quarter Life Journey',kuota:10,terisi:4,desk:'Ruang berbagi tentang tekanan ekspektasi keluarga dalam memilih karier. Maksimal 10 peserta agar semua mendapat giliran bicara.'},
-{id:'k6',jenis:'Webinar',judul:'Tidur Cukup, Pikiran Lebih Jernih',tgl:hari(15),mulai:'16:00',selesai:'17:00',format:'Daring',tempat:'Zoom Webinar',narasumber:'dr. Nadia Kusuma',komunitas:'Healthy Lifestyle Community',kuota:150,terisi:61,desk:'Membahas hubungan tidur dan suasana hati, serta kebiasaan kecil untuk tidur lebih teratur.'},
-{id:'k7',jenis:'Sharing Session',judul:'Cerita Pejuang Skripsi: Bertahan di Bab 4',tgl:hari(-4),mulai:'19:00',selesai:'20:30',format:'Daring',tempat:MEET,narasumber:'Fasilitator Sebaya MindCare',komunitas:'Academic Stress Support',kuota:50,terisi:38,desk:'Sesi berbagi pengalaman menghadapi revisi dan menjaga semangat di tahap akhir skripsi.'}];
+const CONTOH=MCKonten.publik('kegiatan');
 let tab='',pilih=null,ubahId=null;
 const semua=()=>[...muat(KEY_BARU,[]),...CONTOH].sort((a,b)=>(lewat(a)-lewat(b))||(a.tgl+a.mulai).localeCompare(b.tgl+b.mulai));
 const saya=()=>muat(KEY_SAYA,[]);

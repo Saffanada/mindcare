@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tinjau Laporan - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-page="admin-tinjau" data-role="staf"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
+<main>
+<div class="crumb" style="justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:12px;align-items:center"><a class="btn ghost ad-sm" href="admin-laporan.html"><i data-i="arrow" class="bk"></i>Kembali ke Antrean Laporan</a><span id="idLap"></span></div><span class="sub" style="display:flex;gap:6px;align-items:center;font-size:12px"><i data-i="shield" style="width:14px"></i>Protokol perlindungan &amp; ruang aman sebaya</span></div>
+<div id="isi"></div>
+</main></div></div>
+<script src="../js/konten.js"></script><script src="../js/forum.js"></script><script src="../js/main.js"></script><script>
+/* Tinjau Laporan (UC-18): konteks diskusi, keputusan moderator dengan catatan wajib, riwayat akun penulis.
+   Identitas asli penulis anonim tidak pernah ditampilkan; staf hanya melihat kode akun. */
+(()=>{
+const F=MCForum,esc=F.esc,$=id=>document.getElementById(id);
+const id=new URLSearchParams(location.search).get('id');
+const SAYA='Sarah (Moderator)';
+const OPSI=[['biarkan','Biarkan Konten','Konten tetap tampil karena tidak melanggar aturan. Laporan ditutup.'],['sembunyikan','Sembunyikan Konten','Sembunyikan konten dan beri tahu penulis secara privat.'],['peringatan','Beri Peringatan Formal','Hapus konten dari forum dan kirim peringatan tertulis ke penulis.'],['tangguhkan','Tangguhkan Pengguna (7 Hari)','Sembunyikan konten dan nonaktifkan sementara akses memposting.']];
+const rekomendasi=l=>l.krisis||l.alasan=='Lainnya'?'biarkan':l.alasan=='Interaksi tidak sesuai'?'peringatan':'sembunyikan';
+const STATUS={menunggu:['Menunggu keputusan','pc'],ditinjau:['Dalam peninjauan',''],selesai:['Selesai','gr']};
+let pesan='';
+const namaPenulis=p=>p.anon?'Anonim '+p.akun:p.nama+' ('+p.akun+')';
+function item(x,tipe,sorot){if(!x)return'';const p=x.penulis;
+ return `<div class="ad-ctx${sorot?' sorot':''}">${sorot?'<span class="ad-flag"><i data-i="alert"></i>Konten dilaporkan</span>':''}<div class="fr-ph">${F.avatar(p)}<div><b>${esc(namaPenulis(p))}</b> <span class="sub" style="font-size:12px">• ${esc(p.label)}</span><small>${F.tglJam(x.waktu)}</small></div></div>
+ ${tipe=='postingan'?`<h3 class="ad-pj">${esc(x.judul)}</h3>${(sorot?x.isi:[x.isi[0]]).map(t=>`<p>${esc(t)}</p>`).join('')}`:`<p>${esc(x.isi)}</p>`}
+ ${sorot?`<div class="ad-sys"><i data-i="lock"></i><span><b>Catatan sistem:</b> identitas asli tersimpan aman dan terenkripsi. Sesuai kode etik, identitas hanya dapat dibuka dalam skenario darurat keselamatan jiwa.</span></div>`:''}</div>`}
+function konteks(l,t){
+ if(t.dihapus)return `<div class="ad-ctx" style="text-align:center;padding:28px"><i data-i="trash" style="width:28px;height:28px;color:var(--mu)"></i><b style="display:block;margin:10px 0 4px">Konten sudah dihapus oleh penulisnya</b><span class="sub">Tidak ada konten yang perlu ditindak. Laporan ini dapat langsung ditutup.</span></div>`;
+ const C=F.komentar(t.post.id);
+ if(t.tipe=='postingan')return item(t.post,'postingan',1)+(C.length?`<div class="ad-sep">${C.length} komentar di bawah postingan ini</div>`+C.slice(0,2).map(c=>item(c,'komentar')).join(''):'');
+ const i=C.findIndex(c=>c.id==t.item.id),seb=C.slice(Math.max(0,i-2),i),ses=C.slice(i+1,i+2);
+ return item(t.post,'postingan')+(i>seb.length?`<div class="ad-sep">${i-seb.length} komentar sebelumnya</div>`:'')+seb.map(c=>item(c,'komentar')).join('')+item(t.item,'komentar',1)+ses.map(c=>item(c,'komentar')).join('')}
+function panelKeputusan(l,t){
+ if(l.status=='selesai'){const k=l.keputusan;
+  return `<section class="card ad-card">${pesan?`<div class="ad-ok"><i data-i="check"></i><span>${pesan}</span></div>`:''}<div class="hd"><h3 class="ad-h3"><span class="fr-ic"><i data-i="gavel"></i></span>Keputusan Moderator</h3><span class="ad-pill gr">Selesai</span></div>
+  <div class="ad-kv"><span>Tindakan</span><b>${F.TINDAKAN[k.tindakan]}</b></div><div class="ad-kv"><span>Diputuskan oleh</span><b>${esc(k.oleh||SAYA)}</b></div><div class="ad-kv"><span>Waktu</span><b>${F.tglJam(k.waktu)}</b></div><div class="ad-kv"><span>Notifikasi edukatif</span><b>${k.notifikasi?'Dikirim ke penulis':'Tidak dikirim'}</b></div>
+  <div class="ad-cat"><span class="sub">Catatan moderator (log audit internal)</span><p>${esc(k.catatan)}</p></div>
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><a class="btn" href="admin-laporan.html">Kembali ke Antrean</a>${t.post&&!t.dihapus?`<a class="btn ghost" href="postingan.html?id=${t.post.id}" target="_blank" rel="noopener">Lihat di forum</a>`:''}</div></section>`}
+ if(t.dihapus)return `<section class="card ad-card"><div class="hd"><h3 class="ad-h3"><span class="fr-ic"><i data-i="gavel"></i></span>Keputusan Moderator</h3></div><p class="sub" style="margin:6px 0 16px">Konten yang dilaporkan sudah dihapus penulis sebelum ditinjau, sehingga tidak ada tindakan yang perlu diterapkan.</p><button class="btn" id="tutupLap" style="width:100%"><i data-i="check"></i>Tutup Laporan</button></section>`;
+ const r=rekomendasi(l),esk=F.dieskalasi(l.id);
+ return `<section class="card ad-card"><div class="hd"><div><h3 class="ad-h3"><span class="fr-ic"><i data-i="gavel"></i></span>Keputusan Moderator</h3><p class="sub" style="margin-top:4px">Pilih tindakan proporsional berbasis SOP</p></div></div>
+ ${l.krisis?`<div class="ad-krisis"><i data-i="alert"></i><span><b>Konten ini menyiratkan kebutuhan dukungan segera.</b> Jangan sembunyikan cerita penulis. Eskalasikan ke supervisor klinis agar fasilitator dapat menghubungi penulis dengan hangat.</span></div>`:''}
+ <form id="kep" novalidate><div class="ad-opsi" role="radiogroup">${OPSI.map(o=>`<button type="button" role="radio" aria-checked="${o[0]==r}" class="${o[0]==r?'on':''}${o[0]=='tangguhkan'?' bahaya':''}" data-v="${o[0]}"><span class="rb"></span><b>${o[1]}${o[0]==r?' <span class="ad-rek">Rekomendasi</span>':''}</b><small>${o[2]}</small></button>`).join('')}</div>
+ <label class="fld" data-f="catatan" style="margin-top:16px"><span style="display:flex;justify-content:space-between"><span>Catatan Moderator <em style="color:#B4553F">*wajib</em></span><em style="margin-left:auto">Log audit internal</em></span><textarea id="catatan" rows="4" placeholder="Jelaskan alasan keputusan dan aturan yang dilanggar..."></textarea><div class="err">Tulis catatan moderator sebelum menyimpan keputusan.</div></label>
+ <label class="ad-cek"><input type="checkbox" id="notif" checked> Kirimkan notifikasi edukatif yang ramah ke pengguna terkait</label>
+ <button class="btn" type="submit" style="width:100%;height:48px;margin-top:6px"><i data-i="check"></i>Simpan &amp; Terapkan Keputusan</button>
+ <button class="btn ghost" type="button" id="eskalasi" style="width:100%;margin-top:10px"${esk?' disabled':''}><i data-i="alert"></i>${esk?'Sudah dieskalasi ke supervisor klinis':'Eskalasi ke Supervisor Klinis'}</button></form></section>`}
+function riwayat(t){if(t.dihapus||!t.item)return'';const p=t.item.penulis,R=F.riwayatAkun(p.akun);
+ return `<section class="card ad-card" style="margin-top:20px"><div class="hd"><h3 class="ad-h3"><span class="fr-ic"><i data-i="clock"></i></span>Riwayat Akun Penulis</h3><span class="ad-pill ${R.pelanggaran?'pc':'gr'}">Reputasi: ${R.pelanggaran?'Perlu perhatian':'Baik'}</span></div>
+ <div class="ad-akun"><span class="fav" style="background:var(--sand);color:var(--gd);width:44px;height:44px">${p.anon?'#A':esc(p.nama.charAt(0))}</span><div><b>${esc(p.anon?'Anonim '+p.akun:p.nama)}</b><small>Kode akun ${esc(p.akun)}</small></div><span class="ad-pill ${R.ditangguhkan?'pc':'gr'}" style="margin-left:auto">${R.ditangguhkan?'Ditangguhkan 7 hari':'Aktif'}</span></div>
+ <div class="ad-3"><div><b>${R.postingan}</b>Postingan</div><div><b>${R.komentar}</b>Komentar</div><div><b>${R.pelanggaran}</b>Pelanggaran tercatat</div></div>
+ <p class="note" style="margin-top:12px"><i data-i="alert"></i><span>${R.pelanggaran?`Akun ini sudah ${R.pelanggaran} kali terbukti melanggar aturan komunitas.`:R.laporan>1?`Akun ini dilaporkan ${R.laporan} kali, tetapi belum ada pelanggaran yang terbukti.`:'Ini adalah insiden pertama akun ini dilaporkan.'}</span></p></section>`}
+function render(){const l=F.satuLaporan(id);
+ if(!l){$('isi').innerHTML=`<div class="empty"><b>Laporan tidak ditemukan</b>ID laporan ${esc(id||'')} tidak ada di antrean.<div class="fl"><a class="btn" href="admin-laporan.html">Kembali ke Antrean</a></div></div>`;return}
+ const t=F.target(l),st=STATUS[l.status];document.title='#'+l.id+' - Tinjau Laporan MindCare';
+ $('idLap').innerHTML=`<span class="sub">ID: #${l.id}</span> <span class="ad-pill ${st[1]}">● ${st[0]}</span>${F.dieskalasi(l.id)?' <span class="ad-pill pc">Dieskalasi</span>':''}`;
+ $('isi').innerHTML=`<div class="ad-two"><div>
+ <section class="card ad-card"><div class="hd"><h3 class="ad-h3"><span class="fr-ic"><i data-i="flag"></i></span>Informasi Laporan</h3><span class="ad-pill ${l.alasan=='Informasi menyesatkan'||l.krisis?'pc':''}">${l.krisis?'Butuh dukungan krisis':esc(l.alasan)}</span></div>
+ <div class="ad-info"><div><span class="sub">Pelapor</span><b><i data-i="eyeoff"></i>Kawan Sebaya (Anonim) ${esc(l.pelapor)}</b></div><div><span class="sub">Waktu pelaporan</span><b><i data-i="clock"></i>${F.tglJam(l.waktu)}</b></div><div><span class="sub">Komunitas</span><b><i data-i="users"></i>${esc(l.komunitas)}</b></div><div><span class="sub">Jenis konten</span><b><i data-i="msg"></i>${t.tipe=='postingan'?'Postingan':'Komentar'}</b></div></div>
+ <span class="sub" style="display:block;margin-top:16px">Catatan dari pelapor:</span><blockquote class="ad-quote">${l.detail?esc(l.detail):'<span class="sub">Pelapor tidak menambahkan catatan.</span>'}</blockquote></section>
+ <section class="card ad-card" style="margin-top:20px"><div class="hd"><h3 class="ad-h3"><span class="fr-ic"><i data-i="msg"></i></span>Konteks Utas Diskusi</h3><span class="tag">${esc(l.komunitas)}</span></div>${konteks(l,t)}</section>
+ </div><div>${panelKeputusan(l,t)}${riwayat(t)}</div></div>`;
+ icons($('isi'));icons($('idLap'))}
+document.addEventListener('DOMContentLoaded',()=>{
+ F.tandaiDitinjau(id,SAYA);render();
+ $('isi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.closest('.ad-opsi')){document.querySelectorAll('.ad-opsi button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-checked',x==b)});return}
+  if(b.id=='eskalasi'){F.eskalasi(id,SAYA);toast('Laporan dieskalasi ke supervisor klinis. Fasilitator akan menghubungi penulis secara privat.');render();return}
+  if(b.id=='tutupLap'){F.putuskan(id,{tindakan:'tutup',catatan:'Konten sudah dihapus penulis sebelum ditinjau. Laporan ditutup tanpa tindakan.',oleh:SAYA,notifikasi:false});pesan='Laporan ditutup karena konten sudah tidak tersedia.';render();toast('Laporan ditutup');return}});
+ $('isi').addEventListener('input',e=>{const f=e.target.closest('.fld');f&&f.classList.remove('bad')});
+ $('isi').addEventListener('submit',e=>{e.preventDefault();const fld=document.querySelector('[data-f="catatan"]'),cat=$('catatan').value.trim();fld.classList.remove('bad');
+  /* UC-18 Exceptional 1: catatan moderator wajib diisi */
+  if(!cat){fld.classList.add('bad');$('catatan').focus();return}
+  const tind=document.querySelector('.ad-opsi .on').dataset.v;
+  F.putuskan(id,{tindakan:tind,catatan:cat,oleh:SAYA,notifikasi:$('notif').checked});
+  pesan=tind=='biarkan'?'Keputusan tersimpan. Konten tetap tampil dan laporan ditutup.':tind=='tangguhkan'?'Keputusan tersimpan. Konten disembunyikan dan akun penulis ditangguhkan 7 hari.':'Keputusan tersimpan. Konten disembunyikan dari forum.';
+  render();layout();toast('Keputusan diterapkan');window.scrollTo({top:0,behavior:'smooth'})});
+});
+})();
+</script></body></html>
