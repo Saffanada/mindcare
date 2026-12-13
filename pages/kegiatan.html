@@ -1,3 +1,133 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kegiatan - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
 <body data-page="kegiatan"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
-<main><!-- Halaman Kegiatan: isi menyusul --></main></div></div><script src="../js/main.js"></script></body></html>
+<main>
+<span class="tag" style="font-size:10px;letter-spacing:.5px">RUANG PERTEMUAN MINDCARE</span> <span class="sub" style="font-size:12px;margin-left:8px">• &nbsp;<i data-i="shield" style="width:13px;vertical-align:-2px"></i> Boleh hadir tanpa kamera</span>
+<div class="top2"><div><h1 style="font-size:34px;margin-top:10px">Kegiatan &amp; Lingkar Diskusi Sebaya</h1><p class="lead" style="max-width:640px;font-size:17px">Ikuti webinar, sharing session, workshop, atau diskusi kelompok untuk belajar dan saling menguatkan, dengan ritme yang nyaman untukmu.</p></div><button class="btn" id="buat"><i data-i="plus"></i>Buat Kegiatan</button></div>
+<h3 class="h3" style="margin-top:36px">Kegiatan Saya <span class="cnt" id="cnt">0 kegiatan</span></h3>
+<div class="kg-mine" id="saya"></div>
+<div class="fl" id="tab"></div>
+<div class="kg-wrap"><div id="daftar"></div><aside class="kg-det" id="det"></aside></div>
+<p class="note-s" style="margin-top:8px">Nama narasumber, fasilitator, dan lokasi pada halaman ini adalah data contoh.</p>
+</main></div></div>
+
+<div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-judul"><div class="mdl-box">
+<div class="mdl-h"><div><div class="eb">Ruang fasilitasi sebaya</div><h2 id="mdl-judul">Buat Kegiatan Baru</h2><p class="sub">Isi detail kegiatan. Pratinjau di sebelah kanan menunjukkan tampilannya bagi anggota lain.</p></div><button class="mdl-x" id="tutup" aria-label="Tutup">×</button></div>
+<form class="kg-form" id="form" novalidate><div>
+<div class="fld" data-f="jenis"><span>Jenis kegiatan</span><div class="chips" id="f-jenis"><button type="button" data-v="Webinar">Webinar</button><button type="button" data-v="Sharing Session">Sharing Session</button><button type="button" data-v="Workshop">Workshop</button><button type="button" data-v="Diskusi Kelompok">Diskusi Kelompok</button></div><div class="err">Pilih salah satu jenis kegiatan.</div></div>
+<label class="fld" data-f="judul"><span>Judul atau topik kegiatan</span><input id="f-judul" maxlength="90" placeholder="Misal: Lingkar Rehat Menjelang Ujian Skripsi"><div class="err">Judul kegiatan wajib diisi.</div></label>
+<label class="fld" data-f="desk"><span>Deskripsi</span><textarea id="f-desk" maxlength="400" placeholder="Ceritakan tujuan kegiatan dan apa yang akan dilakukan peserta."></textarea><div class="err">Deskripsi wajib diisi.</div></label>
+<div class="f3"><label class="fld" data-f="tgl"><span>Tanggal</span><input type="date" id="f-tgl"><div class="err" id="e-tgl">Tanggal wajib diisi.</div></label>
+<label class="fld" data-f="mulai"><span>Waktu mulai</span><input type="time" id="f-mulai"><div class="err" id="e-mulai">Waktu mulai wajib diisi.</div></label>
+<label class="fld" data-f="selesai"><span>Waktu selesai</span><input type="time" id="f-selesai"><div class="err" id="e-selesai">Waktu selesai wajib diisi.</div></label></div>
+<div class="f2"><div class="fld"><span>Format</span><div class="seg" id="f-format" style="width:fit-content"><button type="button" class="on" data-v="Daring">Daring</button><button type="button" data-v="Tatap muka">Tatap muka</button></div></div>
+<label class="fld" data-f="kuota"><span>Kuota peserta</span><input type="number" id="f-kuota" min="2" max="500" value="20"><div class="err">Isi kuota antara 2 dan 500 peserta.</div></label></div>
+<label class="fld" data-f="tempat"><span id="l-tempat">Tautan pertemuan</span><input id="f-tempat" maxlength="120" placeholder="Misal: Google Meet (tautan dikirim ke pendaftar)"><div class="err">Isi tautan atau lokasi kegiatan.</div></label>
+<div class="f2"><label class="fld" data-f="narasumber"><span>Narasumber atau fasilitator</span><input id="f-narasumber" maxlength="80" placeholder="Nama dan peran"><div class="err">Nama narasumber wajib diisi.</div></label>
+<label class="fld" data-f="komunitas"><span>Komunitas penyelenggara</span><select id="f-komunitas"><option value="">Pilih komunitas</option><option>Academic Stress Support</option><option>Anxiety Support Group</option><option>Burnout Recovery</option><option>Healthy Lifestyle Community</option><option>First Jobber &amp; Quarter Life Journey</option><option>Seni Beristirahat &amp; Self-Compassion</option><option>Overcoming Imposter Syndrome</option></select><div class="err">Pilih komunitas penyelenggara.</div></label></div>
+</div>
+<div class="kg-prev"><div class="eb">Pratinjau langsung</div><div id="prev"></div><div class="note" style="margin-top:14px"><i data-i="shield"></i><span>Kegiatan yang dipublikasikan langsung tampil di daftar dan dapat diikuti anggota lain.</span></div></div>
+</form>
+<div class="mdl-f"><button class="btn ghost" type="button" id="batal">Batal</button><button class="btn" type="submit" form="form" id="pub"><i data-i="check"></i>Publikasikan</button></div>
+</div></div>
+<script src="../js/main.js"></script><script>
+/* Halaman Kegiatan (UC-14 Mendaftar Kegiatan, UC-15 Membuat Kegiatan). Data contoh + localStorage, belum ada database. */
+(()=>{
+const KEY_SAYA='mindcare_kegiatan_saya',KEY_BARU='mindcare_kegiatan_buatan';
+const muat=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hari=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return iso(d)};
+const sabtu=(()=>{const n=(6-new Date().getDay()+7)%7;return n<2?n+7:n})();
+const JENIS=['Webinar','Sharing Session','Workshop','Diskusi Kelompok'];
+const GAYA={'Webinar':['vid','#2F6B62','#8DB8A8'],'Sharing Session':['chat','#7FA595','#CDE1D5'],'Workshop':['doc','#C49A82','#F1DDD0'],'Diskusi Kelompok':['users','#8FA89A','#E4EAD9']};
+const MEET='Google Meet (tautan dikirim ke pendaftar)';
+const CONTOH=[
+{id:'k1',jenis:'Sharing Session',judul:'Mindful Breathing Bersama',tgl:hari(1),mulai:'19:30',selesai:'20:30',format:'Daring',tempat:MEET,narasumber:'Fasilitator Sebaya MindCare',komunitas:'Anxiety Support Group',kuota:40,terisi:23,desk:'Sesi latihan napas dan berbagi cerita singkat untuk meredakan ketegangan setelah hari yang padat. Kamera boleh dimatikan.'},
+{id:'k2',jenis:'Diskusi Kelompok',judul:'Mengurai Beban Overthinking Skripsi',tgl:hari(sabtu),mulai:'10:00',selesai:'11:30',format:'Daring',tempat:MEET,narasumber:'Siti Rahma, S.Psi.',komunitas:'Academic Stress Support',kuota:12,terisi:10,desk:'Lingkar diskusi kecil untuk mahasiswa tingkat akhir. Peserta berbagi cara menghadapi pikiran yang terus berputar soal skripsi, dipandu fasilitator.'},
+{id:'k3',jenis:'Webinar',judul:'Mengenal Burnout pada Mahasiswa dan Pekerja Muda',tgl:hari(5),mulai:'19:00',selesai:'20:30',format:'Daring',tempat:'Zoom Webinar',narasumber:'Dr. Arina Savitri, M.Psi., Psikolog',komunitas:'Burnout Recovery',kuota:200,terisi:134,desk:'Webinar tentang ciri burnout, bedanya dengan lelah biasa, dan langkah awal pemulihan. Tersedia sesi tanya jawab anonim.'},
+{id:'k4',jenis:'Workshop',judul:'Menulis Jurnal Refleksi untuk Pemula',tgl:hari(8),mulai:'15:30',selesai:'17:00',format:'Tatap muka',tempat:'Ruang Serbaguna Perpustakaan Kampus, Surabaya',narasumber:'Budi Santoso, M.Psi.',komunitas:'Healthy Lifestyle Community',kuota:30,terisi:30,desk:'Workshop praktik menulis jurnal sederhana untuk mengenali pola emosi. Alat tulis disediakan.'},
+{id:'k5',jenis:'Diskusi Kelompok',judul:'Lingkar Dengar: Ekspektasi Keluarga dan Pilihan Karier',tgl:hari(12),mulai:'19:30',selesai:'21:00',format:'Daring',tempat:MEET,narasumber:'Fara Pratama (Peer Mentor)',komunitas:'First Jobber & Quarter Life Journey',kuota:10,terisi:4,desk:'Ruang berbagi tentang tekanan ekspektasi keluarga dalam memilih karier. Maksimal 10 peserta agar semua mendapat giliran bicara.'},
+{id:'k6',jenis:'Webinar',judul:'Tidur Cukup, Pikiran Lebih Jernih',tgl:hari(15),mulai:'16:00',selesai:'17:00',format:'Daring',tempat:'Zoom Webinar',narasumber:'dr. Nadia Kusuma',komunitas:'Healthy Lifestyle Community',kuota:150,terisi:61,desk:'Membahas hubungan tidur dan suasana hati, serta kebiasaan kecil untuk tidur lebih teratur.'},
+{id:'k7',jenis:'Sharing Session',judul:'Cerita Pejuang Skripsi: Bertahan di Bab 4',tgl:hari(-4),mulai:'19:00',selesai:'20:30',format:'Daring',tempat:MEET,narasumber:'Fasilitator Sebaya MindCare',komunitas:'Academic Stress Support',kuota:50,terisi:38,desk:'Sesi berbagi pengalaman menghadapi revisi dan menjaga semangat di tahap akhir skripsi.'}];
+let tab='',pilih=null,ubahId=null;
+const semua=()=>[...muat(KEY_BARU,[]),...CONTOH].sort((a,b)=>(lewat(a)-lewat(b))||(a.tgl+a.mulai).localeCompare(b.tgl+b.mulai));
+const saya=()=>muat(KEY_SAYA,[]);
+const ikut=k=>saya().some(x=>x.id==k.id);
+const terisi=k=>k.terisi+(ikut(k)?1:0);
+const lewat=k=>new Date(k.tgl+'T'+k.selesai)<new Date();
+function status(k){if(lewat(k))return{c:'end',t:'Selesai'};if(ikut(k))return{c:'reg',t:'Terdaftar'};const s=k.kuota-k.terisi;if(s<=0)return{c:'full',t:'Penuh'};if(s<=3)return{c:'few',t:`Sisa ${s} kursi`};return{c:'',t:'Terbuka'}}
+const tglPanjang=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const tglPendek=s=>{const d=Math.round((new Date(s+'T00:00')-new Date(hari(0)+'T00:00'))/864e5);return d==0?'Hari ini':d==1?'Besok':new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})};
+const ikonTempat=k=>k.format=='Daring'?'vid':'flag';
+const thumb=k=>{const g=GAYA[k.jenis]||GAYA.Webinar;return `<div class="thumb" style="background:linear-gradient(135deg,${g[1]},${g[2]})"><span class="badge">${esc(k.jenis)}</span><i data-i="${g[0]}"></i></div>`};
+function kartu(k,pratinjau){const s=status(k);
+ return `<div class="kg-card${k.id==pilih&&!pratinjau?' sel':''}" data-id="${k.id}"><div class="kg-top"><span class="tag">${esc(k.jenis)}</span><span class="tag" style="background:var(--sand);color:#555">${esc(k.format)}</span>${k.buatan?'<span class="tag" style="background:var(--peach);color:#8A3E2A">Dibuat olehmu</span>':''}<span class="stt ${s.c}">${s.t}</span></div>
+ <h4>${esc(k.judul)}</h4><p>${esc(k.desk)}</p><div class="kg-info"><span><i data-i="cal"></i>${tglPendek(k.tgl)}, ${k.mulai}–${k.selesai} WIB</span><span><i data-i="users"></i>${esc(k.narasumber)}</span><span><i data-i="${ikonTempat(k)}"></i>${esc(k.tempat)}</span><span><i data-i="msg"></i>${esc(k.komunitas)}</span></div></div>`}
+function renderSaya(){const L=semua().filter(ikut);$('cnt').textContent=L.length+' kegiatan';
+ $('saya').innerHTML=L.length?L.map(k=>`<div class="kg-m"><span class="tag">${esc(k.jenis)}</span><b>${esc(k.judul)}</b><span>${tglPendek(k.tgl)}, ${k.mulai} WIB • ${esc(k.format)}${lewat(k)?' • Selesai':''}</span><div class="mb"><button class="btn ghost" data-lihat="${k.id}">Lihat Detail</button>${lewat(k)?'':`<button class="lv" data-batal="${k.id}">Batalkan</button>`}</div></div>`).join(''):'<div class="mine-empty">Kamu belum mendaftar kegiatan apa pun. Pilih kegiatan di bawah untuk mulai.</div>';
+ icons($('saya'))}
+function renderTab(){const S=semua();$('tab').innerHTML=['',...JENIS].map(j=>`<button class="${j==tab?'on':''}" data-v="${j}">${j||'Semua'} (${S.filter(k=>!j||k.jenis==j).length})</button>`).join('')}
+function renderDaftar(){const L=semua().filter(k=>!tab||k.jenis==tab);
+ if(!L.some(k=>k.id==pilih))pilih=(L.find(k=>!lewat(k))||L[0]||{}).id||null;
+ $('daftar').innerHTML=L.length?L.map(k=>kartu(k)).join(''):'<div class="empty"><b>Belum ada kegiatan</b>Belum ada kegiatan untuk jenis ini. Kamu bisa membuatnya lewat tombol Buat Kegiatan.</div>';
+ icons($('daftar'));renderDetail()}
+function renderDetail(){const k=semua().find(x=>x.id==pilih);if(!k){$('det').innerHTML='';$('det').hidden=true;return}$('det').hidden=false;
+ const s=status(k),n=terisi(k);let aksi;
+ if(s.c=='end')aksi='<button class="btn" disabled>Kegiatan sudah selesai</button><p class="note-s">Pendaftaran ditutup karena kegiatan telah berakhir.</p>';
+ else if(ikut(k))aksi=`<button class="btn done" disabled><i data-i="check"></i>Kamu sudah terdaftar</button><button class="btn ghost" data-batal="${k.id}">Batalkan Pendaftaran</button>`;
+ else if(s.c=='full')aksi='<button class="btn" disabled>Kuota penuh</button><p class="note-s">Kuota kegiatan ini sudah terpenuhi. Coba kegiatan lain atau pantau jadwal berikutnya.</p>';
+ else aksi=`<button class="btn" data-daftar="${k.id}">Daftar Sekarang (Gratis)</button>`;
+ if(k.buatan&&s.c!='end')aksi+=`<button class="btn ghost" data-ubah="${k.id}"><i data-i="sliders"></i>Ubah Kegiatan</button>`;
+ $('det').innerHTML=`${thumb(k)}<div class="in2"><div class="kg-top"><span class="tag">${esc(k.format)}</span><span class="stt ${s.c}">${s.t}</span></div><h3>${esc(k.judul)}</h3><p class="sub">Diselenggarakan oleh ${esc(k.komunitas)}</p>
+ <div class="kg-row"><i data-i="cal"></i><span>${tglPanjang(k.tgl)}<br>${k.mulai}–${k.selesai} WIB</span></div>
+ <div class="kg-row"><i data-i="${ikonTempat(k)}"></i><span>${esc(k.format)}: ${esc(k.tempat)}</span></div>
+ <div class="kg-row"><i data-i="users"></i><span>Narasumber: ${esc(k.narasumber)}</span></div>
+ <div style="padding:12px 0 4px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu)"><span>Kuota peserta</span><span>${Math.min(n,k.kuota)}/${k.kuota} terisi</span></div><div class="quota"><i style="width:${Math.min(100,n/k.kuota*100)}%"></i></div></div>
+ <p style="font-size:14px;color:#444;line-height:1.6;margin-top:10px">${esc(k.desk)}</p>
+ <div class="note" style="margin-top:14px"><i data-i="shield"></i><span><b>Ruang aman:</b> kamu boleh hadir tanpa kamera dan memakai nama samaran.</span></div>${aksi}</div>`;
+ icons($('det'))}
+function render(){renderSaya();renderTab();renderDaftar()}
+function daftar(id){const k=semua().find(x=>x.id==id);if(!k||lewat(k)||ikut(k))return;if(k.terisi>=k.kuota){toast('Maaf, kuota kegiatan ini sudah penuh');return}
+ simpan(KEY_SAYA,[...saya(),{id:k.id,judul:k.judul,tgl:k.tgl,mulai:k.mulai,jenis:k.jenis}]);toast('Pendaftaran berhasil. Kegiatan tersimpan di Kegiatan Saya.');render()}
+function batal(id){simpan(KEY_SAYA,saya().filter(x=>x.id!=id));toast('Pendaftaran dibatalkan');render()}
+/* ---------- Form Buat / Ubah Kegiatan (UC-15) ---------- */
+const nilai=()=>({jenis:(document.querySelector('#f-jenis .on')||{}).dataset?.v||'',judul:$('f-judul').value.trim(),desk:$('f-desk').value.trim(),tgl:$('f-tgl').value,mulai:$('f-mulai').value,selesai:$('f-selesai').value,format:document.querySelector('#f-format .on').dataset.v,kuota:parseInt($('f-kuota').value,10),tempat:$('f-tempat').value.trim(),narasumber:$('f-narasumber').value.trim(),komunitas:$('f-komunitas').value});
+function pratinjau(){const v=nilai();$('l-tempat').textContent=v.format=='Daring'?'Tautan pertemuan':'Lokasi';
+ const k={id:'prev',jenis:v.jenis||'Jenis kegiatan',judul:v.judul||'Judul kegiatan',desk:v.desk||'Deskripsi singkat kegiatan akan tampil di sini.',tgl:v.tgl||hari(0),mulai:v.mulai||'--:--',selesai:v.selesai||'--:--',format:v.format,tempat:v.tempat||(v.format=='Daring'?'Tautan pertemuan':'Lokasi kegiatan'),narasumber:v.narasumber||'Narasumber',komunitas:v.komunitas||'Komunitas penyelenggara',kuota:v.kuota||0,terisi:0,buatan:true};
+ $('prev').innerHTML=thumb(k).replace('class="thumb" style="','class="thumb" style="height:120px;margin-bottom:12px;')+kartu(k,true).replace(/<span class="stt[^>]*>[^<]*<\/span>/,'');icons($('prev'))}
+function salah(f,pesan){const el=document.querySelector(`.fld[data-f="${f}"]`);el.classList.add('bad');if(pesan)el.querySelector('.err').textContent=pesan}
+function periksa(v){document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));
+ if(!v.jenis)salah('jenis');if(!v.judul)salah('judul');if(!v.desk)salah('desk');if(!v.komunitas)salah('komunitas');if(!v.narasumber)salah('narasumber');if(!v.tempat)salah('tempat');
+ if(!(v.kuota>=2&&v.kuota<=500))salah('kuota');
+ if(!v.tgl)salah('tgl','Tanggal wajib diisi.');else if(v.tgl<hari(0))salah('tgl','Tanggal sudah lewat. Pilih hari ini atau tanggal setelahnya.');
+ if(!v.mulai)salah('mulai','Waktu mulai wajib diisi.');else if(v.tgl==hari(0)&&new Date(v.tgl+'T'+v.mulai)<new Date())salah('mulai','Waktu mulai sudah lewat untuk hari ini.');
+ if(!v.selesai)salah('selesai','Waktu selesai wajib diisi.');else if(v.mulai&&v.selesai<=v.mulai)salah('selesai','Waktu selesai harus setelah waktu mulai.');
+ const bad=document.querySelector('#form .fld.bad');if(bad){(bad.querySelector('input,select,textarea,button')||bad).focus();return false}return true}
+function bukaForm(id){ubahId=id||null;$('form').reset();document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));
+ document.querySelectorAll('#f-jenis button').forEach(b=>b.classList.remove('on'));document.querySelectorAll('#f-format button').forEach((b,i)=>b.classList.toggle('on',i==0));
+ $('f-tgl').min=hari(0);$('mdl-judul').textContent=id?'Ubah Kegiatan':'Buat Kegiatan Baru';$('pub').lastChild.textContent=id?'Simpan Perubahan':'Publikasikan';
+ if(id){const k=muat(KEY_BARU,[]).find(x=>x.id==id);if(k){document.querySelector(`#f-jenis [data-v="${k.jenis}"]`)?.classList.add('on');document.querySelectorAll('#f-format button').forEach(b=>b.classList.toggle('on',b.dataset.v==k.format));
+  $('f-judul').value=k.judul;$('f-desk').value=k.desk;$('f-tgl').value=k.tgl;$('f-mulai').value=k.mulai;$('f-selesai').value=k.selesai;$('f-kuota').value=k.kuota;$('f-tempat').value=k.tempat;$('f-narasumber').value=k.narasumber;$('f-komunitas').value=k.komunitas}}
+ $('mdl').classList.add('open');document.body.style.overflow='hidden';pratinjau();$('f-judul').focus()}
+function tutupForm(){$('mdl').classList.remove('open');document.body.style.overflow=''}
+function kirim(e){e.preventDefault();const v=nilai();if(!periksa(v)){toast('Lengkapi kolom yang ditandai');return}
+ const L=muat(KEY_BARU,[]);
+ if(ubahId){const i=L.findIndex(x=>x.id==ubahId);if(i>-1)L[i]={...L[i],...v};simpan(KEY_BARU,L);
+  simpan(KEY_SAYA,saya().map(x=>x.id==ubahId?{...x,judul:v.judul,tgl:v.tgl,mulai:v.mulai,jenis:v.jenis}:x));pilih=ubahId;toast('Perubahan disimpan. Pendaftar akan menerima pemberitahuan.')}
+ else{const k={id:'u'+Date.now(),...v,terisi:0,buatan:true};L.push(k);simpan(KEY_BARU,L);pilih=k.id;toast('Kegiatan dipublikasikan')}
+ tab='';tutupForm();render();$('det').scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('DOMContentLoaded',()=>{
+ render();
+ $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.v;renderTab();renderDaftar()};
+ document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-daftar],[data-batal],[data-lihat],[data-ubah]');
+  if(b){if(b.dataset.daftar)daftar(b.dataset.daftar);else if(b.dataset.batal)batal(b.dataset.batal);else if(b.dataset.ubah)bukaForm(b.dataset.ubah);else{pilih=b.dataset.lihat;tab='';renderTab();renderDaftar();$('det').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const c=e.target.closest('#daftar .kg-card');if(c){pilih=c.dataset.id;renderDaftar()}});
+ $('buat').onclick=()=>bukaForm();$('tutup').onclick=tutupForm;$('batal').onclick=tutupForm;
+ $('mdl').onclick=e=>{if(e.target==$('mdl'))tutupForm()};document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('mdl').classList.contains('open'))tutupForm()});
+ $('f-jenis').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#f-jenis button').forEach(x=>x.classList.toggle('on',x==b));pratinjau()};
+ $('f-format').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#f-format button').forEach(x=>x.classList.toggle('on',x==b));pratinjau()};
+ $('form').addEventListener('input',pratinjau);$('form').addEventListener('change',pratinjau);$('form').onsubmit=kirim});
+})();
+</script></body></html>

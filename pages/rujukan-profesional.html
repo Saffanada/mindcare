@@ -1,3 +1,63 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rujukan Profesional - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
 <body data-page="rujukan-profesional"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
-<main><!-- Halaman Rujukan Profesional: isi menyusul --></main></div></div><script src="../js/main.js"></script></body></html>
+<main>
+<span class="tag" style="font-size:10px;letter-spacing:.5px">DIREKTORI LAYANAN</span> <span class="sub" style="font-size:12px;margin-left:8px">• &nbsp;<i data-i="lock" style="width:13px;vertical-align:-2px"></i> Pencarianmu tidak dibagikan ke siapa pun</span>
+<div class="top2"><div><h1 style="font-size:34px;margin-top:10px">Rujukan &amp; Bantuan Profesional</h1><p class="lead" style="max-width:640px;font-size:17px">Informasi kontak psikolog, psikiater, dan layanan konseling untuk mendampingi langkah pemulihanmu dengan tenang.</p></div><span class="pill2"><i data-i="phone" style="width:15px;vertical-align:-3px"></i> <span id="jml">0</span> layanan terdaftar</span></div>
+<div class="rj-lead"><i data-i="shield"></i><div><b>MindCare mendukung, bukan menggantikan, layanan kesehatan mental profesional.</b><p>Halaman ini hanya berisi informasi kontak. MindCare tidak melayani konsultasi, diagnosis, pemesanan jadwal, atau pembayaran. Hubungi layanan pilihanmu secara langsung di luar MindCare.</p></div></div>
+<div class="sos"><i data-i="bell"></i><span><b>Dalam keadaan darurat</b>, misalnya ada risiko membahayakan diri sendiri atau orang lain, segera hubungi layanan darurat <b>112</b> atau datang ke IGD rumah sakit terdekat.</span></div>
+<div class="rj-mood" id="dariMood" hidden><i data-i="heart"></i><span>Terima kasih sudah jujur mencatat harimu yang berat. Kalau perasaan ini terus berlanjut, berbicara dengan tenaga profesional bisa membantu. Pilih layanan di bawah sesuai ritmemu sendiri.</span></div>
+<div class="rj-f">
+<label><i data-i="search"></i><input id="q" placeholder="Cari nama layanan atau keahlian..."></label>
+<label><i data-i="flag"></i><select id="kota" aria-label="Kota"><option value="">Semua kota</option></select></label>
+<label><i data-i="users"></i><select id="jenis" aria-label="Jenis layanan"><option value="">Semua jenis layanan</option></select></label>
+<div class="seg" id="format"><button class="on" data-v="">Semua</button><button data-v="Daring">Daring</button><button data-v="Tatap muka">Tatap muka</button></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px"><h3 class="h3" style="margin:0">Daftar Layanan</h3><span class="sub" id="hasil"></span></div>
+<div class="rj-grid" id="grid"></div>
+<div class="tips"><h3><i data-i="bulb"></i>Tips menghubungi layanan untuk pertama kali</h3><ol>
+<li>Siapkan cerita singkat tentang apa yang kamu rasakan dan sejak kapan.</li>
+<li>Tanyakan jadwal, biaya, dan apakah tersedia sesi daring.</li>
+<li>Kamu boleh menanyakan latar belakang dan keahlian tenaga profesionalnya.</li>
+<li>Jika belum merasa cocok, mencoba layanan lain adalah hal yang wajar.</li></ol></div>
+<p class="note-s" style="margin-top:14px">Semua nama layanan, alamat, dan kontak di halaman ini adalah data contoh (fiktif) untuk purwarupa. Admin memperbarui direktori melalui Kelola Konten.</p>
+</main></div></div>
+<script src="../js/main.js"></script><script>
+/* Halaman Rujukan Profesional (UC-16). Direktori informasi saja: tanpa booking, pembayaran, atau konsultasi di aplikasi. */
+(()=>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DARING='Seluruh Indonesia (daring)';
+const L=[
+{id:'r1',nama:'Klinik Psikologi Nirwana Jiwa',tipe:'Klinik psikologi',jenis:'Psikolog',kota:'Surabaya',format:['Tatap muka','Daring'],keahlian:['Kecemasan','Stres akademik','Regulasi emosi'],jam:'Senin–Sabtu, 09.00–18.00',ket:'Melayani mahasiswa dan umum. Tersedia sesi daring melalui panggilan video.',telp:'(031) 000-1201',wa:'0812-0000-1201',email:'halo@nirwanajiwa.example',alamat:'Jl. Contoh Raya No. 12, Surabaya'},
+{id:'r2',nama:'Dr. Arina Savitri, M.Psi., Psikolog',tipe:'Psikolog klinis',jenis:'Psikolog',kota:'Malang',format:['Tatap muka','Daring'],keahlian:['Manajemen stres','Burnout kerja','Kecemasan'],jam:'Selasa, Kamis, Sabtu, 13.00–20.00',ket:'Praktik mandiri. Disarankan menghubungi lebih dulu untuk menanyakan jadwal.',telp:'(0341) 000-2202',wa:'0812-0000-2202',email:'praktik.arina@mail.example',alamat:'Jl. Teladan No. 8, Malang'},
+{id:'r3',nama:'Pusat Konseling Sahabat Kampus',tipe:'Layanan konseling kampus',jenis:'Konseling kampus',kota:'Surabaya',format:['Tatap muka'],keahlian:['Stres tugas akhir','Adaptasi perkuliahan','Konseling sebaya'],jam:'Senin–Jumat, 08.00–16.00',ket:'Khusus mahasiswa aktif. Layanan tanpa biaya dengan menunjukkan kartu mahasiswa.',telp:'(031) 000-3303',wa:'0812-0000-3303',email:'konseling@kampus.example',alamat:'Gedung Layanan Mahasiswa Lt. 2, Surabaya'},
+{id:'r4',nama:'Biro Konseling Harmoni Jiwa Nusantara',tipe:'Biro konseling',jenis:'Konselor',kota:'Sidoarjo',format:['Tatap muka','Daring'],keahlian:['Kecemasan sosial','Relasi keluarga','Konseling kelompok'],jam:'Setiap hari, 09.00–21.00',ket:'Menyediakan konseling individu dan kelompok kecil.',telp:'(031) 000-4404',wa:'0812-0000-4404',email:'info@harmonijiwa.example',alamat:'Jl. Pahlawan No. 21, Sidoarjo'},
+{id:'r5',nama:'dr. Bagas Pranata, Sp.KJ',tipe:'Dokter spesialis kedokteran jiwa',jenis:'Psikiater',kota:'Surabaya',format:['Tatap muka'],keahlian:['Gangguan kecemasan','Gangguan tidur','Depresi'],jam:'Senin dan Rabu, 16.00–20.00',ket:'Praktik di RS Sehat Sentosa. Janji temu dibuat melalui pendaftaran rumah sakit.',telp:'(031) 000-5505',wa:'-',email:'poli.jiwa@rssehat.example',alamat:'RS Sehat Sentosa, Jl. Kesehatan No. 5, Surabaya'},
+{id:'r6',nama:'Teman Bicara',tipe:'Layanan konseling daring',jenis:'Konselor',kota:DARING,format:['Daring'],keahlian:['Stres','Burnout','Kesepian'],jam:'Setiap hari, 08.00–22.00',ket:'Dapat diakses dari mana saja melalui panggilan video atau chat.',telp:'-',wa:'0812-0000-6606',email:'halo@temanbicara.example',alamat:''},
+{id:'r7',nama:'Ruang Tenang Psychology Center',tipe:'Klinik psikologi',jenis:'Psikolog',kota:'Jakarta',format:['Tatap muka','Daring'],keahlian:['Kecemasan','Burnout','Konseling pasangan'],jam:'Senin–Sabtu, 10.00–19.00',ket:'Melayani remaja akhir dan dewasa.',telp:'(021) 000-7707',wa:'0812-0000-7707',email:'admin@ruangtenang.example',alamat:'Jl. Kenanga No. 17, Jakarta Selatan'}];
+const F={q:'',kota:'',jenis:'',format:''};
+function kartu(r){return `<div class="rj-c"><div class="ty">${esc(r.tipe)} • ${esc(r.kota)}</div><h4>${esc(r.nama)} <small>(Fiktif)</small></h4>
+ <div class="kh">${r.keahlian.map(k=>`<span>${esc(k)}</span>`).join('')}</div>
+ <div class="rj-meta"><span><i data-i="flag"></i>${esc(r.kota)}</span><span><i data-i="clock"></i>${esc(r.jam)}</span><span><i data-i="vid"></i>${r.format.join(' &amp; ')}</span><span><i data-i="users"></i>${esc(r.jenis)}</span></div>
+ <p>${esc(r.ket)}</p>
+ <div class="kontak" id="k-${r.id}"><div><span>Telepon</span>${esc(r.telp)}</div><div><span>WhatsApp</span>${esc(r.wa)}</div><div><span>Email</span>${esc(r.email)}</div>${r.alamat?`<div><span>Alamat</span>${esc(r.alamat)}</div>`:''}<small>Kontak contoh untuk purwarupa. Hubungi layanan secara langsung. MindCare tidak meneruskan data atau ceritamu.</small></div>
+ <button class="btn" data-k="${r.id}"><i data-i="phone"></i>Lihat Kontak &amp; Lokasi</button></div>`}
+function tampil(){const q=F.q.trim().toLowerCase();
+ const H=L.filter(r=>(!F.kota||r.kota==F.kota)&&(!F.jenis||r.jenis==F.jenis)&&(!F.format||r.format.includes(F.format))&&(!q||[r.nama,r.tipe,r.jenis,r.kota,...r.keahlian].join(' ').toLowerCase().includes(q)));
+ $('hasil').textContent=H.length+' layanan ditemukan';
+ $('grid').innerHTML=H.length?H.map(kartu).join(''):`<div class="empty"><b>Belum ada layanan yang cocok</b>Coba layanan daring yang bisa diakses dari mana saja, atau ubah filtermu.<div class="fl"><button data-aksi="daring">Tampilkan layanan daring</button><button data-aksi="reset">Atur ulang filter</button></div></div>`;
+ icons($('grid'))}
+function atur(o){Object.assign(F,o);$('q').value=F.q;$('kota').value=F.kota;$('jenis').value=F.jenis;document.querySelectorAll('#format button').forEach(b=>b.classList.toggle('on',b.dataset.v==F.format));tampil()}
+document.addEventListener('DOMContentLoaded',()=>{
+ $('jml').textContent=L.length;
+ [...new Set(L.map(r=>r.kota))].sort((a,b)=>(a==DARING)-(b==DARING)||a.localeCompare(b)).forEach(k=>$('kota').add(new Option(k==DARING?'Hanya daring':k,k)));
+ [...new Set(L.map(r=>r.jenis))].sort().forEach(j=>$('jenis').add(new Option(j,j)));
+ if(new URLSearchParams(location.search).get('dari')=='mood')$('dariMood').hidden=false;
+ $('q').oninput=e=>{F.q=e.target.value;tampil()};$('kota').onchange=e=>{F.kota=e.target.value;tampil()};$('jenis').onchange=e=>{F.jenis=e.target.value;tampil()};
+ $('format').onclick=e=>{const b=e.target.closest('button');if(b)atur({format:b.dataset.v})};
+ $('grid').onclick=e=>{const a=e.target.closest('[data-aksi]');if(a){atur(a.dataset.aksi=='daring'?{q:'',kota:'',jenis:'',format:'Daring'}:{q:'',kota:'',jenis:'',format:''});return}
+  const b=e.target.closest('[data-k]');if(!b)return;const k=$('k-'+b.dataset.k),buka=k.classList.toggle('open');
+  b.innerHTML=buka?'<i data-i="eyeoff"></i>Sembunyikan Kontak':'<i data-i="phone"></i>Lihat Kontak &amp; Lokasi';icons(b)};
+ tampil()});
+})();
+</script></body></html>

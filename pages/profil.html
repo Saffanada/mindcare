@@ -1,3 +1,143 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profil - MindCare</title><link rel="stylesheet" href="../css/style.css"></head>
 <body data-page="profil"><div class="shell"><aside id="side"></aside><div class="col"><header id="top"></header>
-<main><!-- Halaman Profil: isi menyusul --></main></div></div><script src="../js/main.js"></script></body></html>
+<main>
+<span class="tag" style="font-size:10px;letter-spacing:.5px">RUANG PRIBADI</span> <span class="sub" style="font-size:12px;margin-left:8px">• &nbsp;<i data-i="lock" style="width:13px;vertical-align:-2px"></i> Hanya terlihat olehmu</span>
+<div class="top2"><div><h1 style="font-size:34px;margin-top:10px">Profil &amp; Perjalanan Bertumbuh</h1><p class="lead" style="max-width:640px;font-size:17px">Lihat kembali langkah-langkahmu bersama MindCare. Halaman ini untuk refleksi diri, bukan alat diagnosis.</p></div><button class="btn" id="edit"><i data-i="sliders"></i>Edit Profil</button></div>
+<div class="pf"><div>
+<div class="card pf-id" id="identitas"></div>
+<div class="card" id="kebutuhan"></div>
+<div class="card" id="preferensi"></div>
+<div class="card" id="puas"></div>
+</div><div>
+<div class="pf-st" id="stat"></div>
+<div class="card" id="mood"></div>
+<div class="card" id="progres"></div>
+<div class="card" id="journey"></div>
+</div></div>
+</main></div></div>
+
+<div class="mdl" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mdl-judul"><div class="mdl-box sm">
+<div class="mdl-h"><div><div class="eb">Profil &amp; preferensi</div><h2 id="mdl-judul">Edit Profil</h2><p class="sub">Perubahan kebutuhan akan memperbarui rekomendasi komunitasmu.</p></div><button class="mdl-x" id="tutup" aria-label="Tutup">×</button></div>
+<form id="form" novalidate>
+<div class="f2"><label class="fld" data-f="nama"><span>Nama tampilan</span><input id="f-nama" maxlength="40"><div class="err">Nama tampilan minimal 2 huruf.</div></label>
+<label class="fld" data-f="samaran"><span>Nama samaran <em>(opsional)</em></span><input id="f-samaran" maxlength="20" placeholder="misal: raka_p"><div class="err">Gunakan 3–20 huruf, angka, atau garis bawah.</div></label></div>
+<label class="fld" data-f="email"><span>Email</span><input id="f-email" type="email" maxlength="80"><div class="err">Format email belum benar.</div></label>
+<div class="fld" data-f="kebutuhan"><span>Kebutuhan dukungan</span><div class="chips" id="f-kebutuhan"></div><div class="err">Pilih minimal satu kebutuhan.</div></div>
+<div class="fld"><span>Tujuan di MindCare</span><div class="chips" id="f-tujuan"></div></div>
+<div class="fld"><span>Cara berinteraksi</span><div class="seg" id="f-gaya" style="width:fit-content"><button type="button" data-v="Aktif berdiskusi">Aktif berdiskusi</button><button type="button" data-v="Membaca dulu">Membaca dulu</button></div></div>
+<div class="tog" style="margin:4px 0 8px"><div><b style="font-size:15px">Gunakan mode anonim secara default</b><p>Namamu disembunyikan dari anggota lain, tetapi tetap tercatat untuk keperluan moderasi.</p></div><button type="button" class="sw" id="f-anonim" aria-label="Mode anonim"></button></div>
+</form>
+<div class="mdl-f"><button class="btn ghost" type="button" id="batal">Batal</button><button class="btn" type="submit" form="form"><i data-i="check"></i>Simpan Perubahan</button></div>
+</div></div>
+<script src="../js/main.js"></script><script>
+/* Halaman Profil (UC-04 Mengelola Profil & Health Journey, UC-12 Riwayat Mood, UC-17 Progres & Lencana).
+   Membaca data halaman lain dari localStorage: komunitas, kegiatan, dan materi edukasi yang sudah dibaca. */
+(()=>{
+const K={profil:'mindcare_profil',komunitas:'mindcare_komunitas_saya',kegiatan:'mindcare_kegiatan_saya',edukasi:'mindcare_edukasi_dibaca',puas:'mindcare_kepuasan',game:'mindcare_gamifikasi'};
+const muat=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const BAWAAN={nama:'Raka Pratama',samaran:'raka_p',email:'raka@kampus.example',kebutuhan:['Stres akademik','Kecemasan'],tujuan:['Berbagi cerita','Mencari dukungan','Menambah wawasan'],gaya:'Membaca dulu',anonim:true};
+const KEBUTUHAN=['Stres akademik','Kecemasan','Burnout','Gaya hidup sehat'],TUJUAN=['Berbagi cerita','Mencari dukungan','Menambah wawasan','Memantau mood'];
+const profil=()=>({...BAWAAN,...muat(K.profil,{})});
+const game=()=>({aktif:true,tampil:false,target:3,...muat(K.game,{})});
+const tgl=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+const fmt=(d,o)=>d.toLocaleDateString('id-ID',o||{day:'numeric',month:'long',year:'numeric'});
+/* Data contoh mood 30 hari (1 = Berat ... 5 = Sangat baik, null = tidak mencatat). Nanti diambil dari Mood Tracker. */
+const MOOD=[3,4,null,4,3,2,3,4,4,null,5,4,3,null,2,3,4,4,5,null,4,3,3,4,null,4,5,4,null,4];
+const LABEL=['','Berat','Kurang baik','Biasa saja','Baik','Sangat baik'],WARNA=['','#EDB4A2','#D9D1C8','#E8E1D8','#A9CDBE','#F2C2A9'];
+const tercatat=MOOD.filter(v=>v).length;
+function renderIdentitas(){const p=profil(),g=game(),B=lencana().filter(b=>b.dapat);
+ $('identitas').innerHTML=`<div class="pf-av">${esc(p.nama.trim().charAt(0).toUpperCase()||'R')}</div><h2>${esc(p.nama)}</h2><p class="sub">${p.samaran?'@'+esc(p.samaran):'Tanpa nama samaran'}</p>
+ ${g.aktif&&g.tampil&&B.length?`<div class="bl" title="Lencana yang kamu tampilkan">${B.map(b=>`<i data-i="${b.ico}" title="${b.nama}"></i>`).join('')}</div>`:''}
+ <div style="margin-top:16px"><div class="pf-kv"><span>Email</span><b>${esc(p.email)}</b></div><div class="pf-kv"><span>Bergabung sejak</span><b>${fmt(tgl(-30))}</b></div><div class="pf-kv"><span>Mode anonim bawaan</span><b>${p.anonim?'Aktif':'Nonaktif'}</b></div></div>`;
+ icons($('identitas'))}
+function renderKebutuhan(){const p=profil();
+ $('kebutuhan').innerHTML=`<h3><i data-i="heart"></i>Kebutuhan &amp; Fokus Dukungan</h3><div class="pf-ch">${p.kebutuhan.map(k=>`<span>${esc(k)}</span>`).join('')}</div><p class="note-s" style="margin-top:12px">Dipakai untuk merekomendasikan komunitas. Bisa diubah kapan saja.</p>
+ <h3 style="margin-top:22px"><i data-i="flag"></i>Tujuan Penggunaan</h3><div class="pf-ch">${p.tujuan.length?p.tujuan.map(k=>`<span class="s">${esc(k)}</span>`).join(''):'<span class="s">Belum dipilih</span>'}</div>`;icons($('kebutuhan'))}
+function renderPreferensi(){const p=profil();
+ $('preferensi').innerHTML=`<h3><i data-i="sliders"></i>Preferensi Interaksi</h3><div class="pf-kv"><span>Mode anonim</span><b>${p.anonim?'Aktif secara default':'Nonaktif'}</b></div><div class="pf-kv"><span>Gaya interaksi</span><b>${esc(p.gaya)}</b></div><div class="pf-kv"><span>Lencana di profil</span><b>${game().tampil?'Ditampilkan':'Privat'}</b></div>`;icons($('preferensi'))}
+function renderPuas(){const s=muat(K.puas,null);
+ $('puas').innerHTML=`<h3><i data-i="smile"></i>Seberapa puas kamu dengan MindCare?</h3><p class="sub">Penilaianmu membantu evaluasi layanan, ditampilkan tanpa identitas.</p>
+ <div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${s&&s.nilai==n?'on':''}" aria-label="Nilai ${n}">${n}</button>`).join('')}</div><div class="rate-l"><span>Tidak puas</span><span>Sangat puas</span></div>
+ <textarea class="ta" id="saran" placeholder="Masukan singkat (opsional)" style="height:72px;margin-top:14px">${s?esc(s.saran||''):''}</textarea>
+ <button class="btn" id="kirimPuas" style="width:100%;margin-top:12px">${s?'Perbarui Penilaian':'Kirim Penilaian'}</button>${s?`<p class="note-s">Terakhir dikirim: nilai ${s.nilai} dari 5.</p>`:''}`;icons($('puas'))}
+function renderStat(){const km=muat(K.komunitas,[]),kg=muat(K.kegiatan,[]);
+ $('stat').innerHTML=`<div><i data-i="users"></i><b>${km.length} Komunitas</b><small>${km.length?esc(km.slice(0,2).map(x=>x.n).join(', '))+(km.length>2?` dan ${km.length-2} lainnya`:''):'<a href="komunitas.html" style="color:var(--gd);font-weight:600">Jelajahi komunitas →</a>'}</small></div>
+ <div><i data-i="smile"></i><b>${tercatat} Hari</b><small>Mood tercatat dalam 30 hari terakhir</small></div>
+ <div><i data-i="cal"></i><b>${kg.length} Kegiatan</b><small>${kg.length?esc(kg[0].judul)+(kg.length>1?` dan ${kg.length-1} lainnya`:''):'<a href="kegiatan.html" style="color:var(--gd);font-weight:600">Lihat kegiatan →</a>'}</small></div>`;icons($('stat'))}
+function renderMood(){const hit=[1,2,3,4,5].map(n=>MOOD.filter(v=>v==n).length);
+ $('mood').innerHTML=`<div class="hd"><div><h3 style="font-size:20px">Refleksi Mood 30 Hari Terakhir</h3><p class="sub">${tercatat} dari 30 hari tercatat. Hari tanpa catatan ditandai garis putus-putus.</p></div><span class="dt">${fmt(tgl(-29),{day:'numeric',month:'short'})} – ${fmt(tgl(0),{day:'numeric',month:'short'})}</span></div>
+ <div class="mbars">${MOOD.map((v,i)=>v?`<span style="--c:${WARNA[v]};height:${v*20}%" title="${fmt(tgl(i-29),{day:'numeric',month:'short'})}: ${LABEL[v]}"></span>`:`<span class="x" title="${fmt(tgl(i-29),{day:'numeric',month:'short'})}: tidak mencatat"></span>`).join('')}</div>
+ <div class="mx"><span>${fmt(tgl(-29),{day:'numeric',month:'short'})}</span><span>${fmt(tgl(-15),{day:'numeric',month:'short'})}</span><span>Hari ini</span></div>
+ <div class="mdist">${[5,4,3,2,1].map(n=>`<span style="--c:${WARNA[n]}">${LABEL[n]}: ${hit[n-1]} hari</span>`).join('')}</div>
+ <div class="note" style="margin-top:16px"><i data-i="lotus"></i><span>Grafik ini untuk pemantauan dan refleksi diri, bukan untuk diagnosis. <a href="mood-tracker.html" style="color:var(--gd);font-weight:600">Buka Mood Tracker →</a></span></div>`;icons($('mood'))}
+function langkah(){const p=profil();return[
+ {t:'Melengkapi kebutuhan dan preferensi',ok:p.kebutuhan.length>0,link:'onboarding.html'},
+ {t:'Bergabung dengan komunitas pertama',ok:muat(K.komunitas,[]).length>0,link:'komunitas.html'},
+ {t:'Mencatat mood pertama',ok:tercatat>0,link:'mood-tracker.html'},
+ {t:'Membaca satu materi edukasi',ok:muat(K.edukasi,[]).length>0,link:'edukasi.html'},
+ {t:'Mendaftar satu kegiatan',ok:muat(K.kegiatan,[]).length>0,link:'kegiatan.html'}]}
+function lencana(){const S=langkah(),baca=muat(K.edukasi,[]).length;return[
+ {id:'awal',ico:'leaf',nama:'Langkah Pertama',arti:'Kamu sudah mengenali kebutuhanmu sendiri, langkah awal yang penting.',cara:'Lengkapi kebutuhan dan preferensi di onboarding atau Edit Profil.',dapat:S[0].ok},
+ {id:'reflektif',ico:'smile',nama:'Reflektif',arti:'Kamu meluangkan waktu untuk mengenali perasaanmu secara rutin.',cara:'Catat mood minimal 7 hari dalam 30 hari terakhir.',dapat:tercatat>=7},
+ {id:'komunitas',ico:'users',nama:'Bagian dari Komunitas',arti:'Kamu memilih untuk tidak menghadapi semuanya sendirian.',cara:'Bergabung dengan satu komunitas.',dapat:S[1].ok},
+ {id:'pembelajar',ico:'book',nama:'Pembelajar',arti:'Kamu menambah wawasan untuk merawat kesehatan mentalmu.',cara:`Baca 3 materi edukasi (${Math.min(baca,3)}/3).`,dapat:baca>=3},
+ {id:'hadir',ico:'cal',nama:'Hadir Bersama',arti:'Kamu meluangkan waktu untuk belajar dan berbagi bersama orang lain.',cara:'Daftar satu kegiatan.',dapat:S[4].ok},
+ {id:'pendengar',ico:'heart',nama:'Pendengar Baik',arti:'Tanggapan hangatmu membantu anggota lain merasa didengar.',cara:'Beri 5 tanggapan di forum komunitas. Forum diskusi sedang disiapkan.',dapat:false}]}
+let pilihLencana=null;
+function renderProgres(){const g=game();
+ if(!g.aktif){$('progres').innerHTML=`<div class="hd"><h3 style="font-size:20px">Progres &amp; Lencana</h3><div class="togrow">Gamifikasi <button class="sw" id="sw-aktif" aria-label="Aktifkan gamifikasi"></button></div></div><div class="gm-off">Elemen progres dan lencana sedang disembunyikan. Data mood dan aktivitasmu tetap tersimpan seperti biasa.</div>`;return}
+ const S=langkah(),n=S.filter(s=>s.ok).length,next=S.findIndex(s=>!s.ok),B=lencana(),b=B.find(x=>x.id==pilihLencana);
+ const minggu=MOOD.slice(-7),isi=minggu.filter(v=>v).length;
+ $('progres').innerHTML=`<div class="hd"><div><h3 style="font-size:20px">Progres &amp; Lencana</h3><p class="sub">Progres pribadimu, tanpa peringkat dan tanpa dibandingkan dengan orang lain.</p></div><div class="togrow">Gamifikasi <button class="sw on" id="sw-aktif" aria-label="Matikan gamifikasi"></button></div></div>
+ <div class="gsec" style="border:0;margin-top:14px;padding-top:0"><h4>Peta Perjalanan <span class="sub">${n} dari ${S.length} langkah</span></h4><div class="prog"><i style="width:${n/S.length*100}%"></i></div>
+ <ul class="path">${S.map((s,i)=>`<li class="${s.ok?'done':''}${i==next?' next':''}"><span class="ck">${s.ok?'<i data-i="check"></i>':''}</span><span>${s.t}</span>${s.ok?'':`<a href="${s.link}">${i==next?'Langkah berikutnya →':'Mulai →'}</a>`}</li>`).join('')}</ul></div>
+ <div class="gsec"><h4>Lencana Perjalanan <span class="sub">${B.filter(x=>x.dapat).length} dari ${B.length} diperoleh • privat</span></h4>
+ <div class="badges">${B.map(x=>`<button type="button" class="bdg${x.dapat?'':' lock'}${x.id==pilihLencana?' sel':''}" data-b="${x.id}"><i data-i="${x.dapat?x.ico:'lock'}"></i><b>${x.nama}</b>${x.dapat?'Diperoleh':'Belum'}</button>`).join('')}</div>
+ ${b?`<div class="bdg-info"><b>${b.nama}</b> • ${b.dapat?'Sudah diperoleh':'Belum diperoleh'}<br>${b.arti}<br><span class="sub">Cara memperoleh: ${b.cara}</span></div>`:'<p class="note-s">Pilih lencana untuk melihat maknanya dan cara memperolehnya.</p>'}
+ <div class="togrow" style="margin-top:14px"><span>Tampilkan lencana di profil<br><span class="sub">Secara bawaan, lencana hanya terlihat olehmu.</span></span><button class="sw${g.tampil?' on':''}" id="sw-tampil" aria-label="Tampilkan lencana di profil"></button></div></div>
+ <div class="gsec"><h4>Ritme Refleksi <div class="seg" id="target">${[2,3,5].map(t=>`<button type="button" class="${g.target==t?'on':''}" data-t="${t}">${t} hari/minggu</button>`).join('')}</div></h4>
+ <div class="ritme">${minggu.map((v,i)=>`<span class="${v?'y':''}"><b>${fmt(tgl(i-6),{weekday:'short'})}</b>${v?'✓':'–'}</span>`).join('')}</div>
+ <p class="note-s">${isi>=g.target?`Target ${g.target} hari tercapai minggu ini (${isi} hari tercatat).`:`${isi} dari ${g.target} hari tercatat minggu ini.`} Hari yang terlewat tidak menghapus progresmu.</p></div>
+ <div class="gsec"><h4>Tantangan Komunitas Minggu Ini</h4><p style="font-size:14px;color:#444;margin-top:6px">Academic Stress Support mengumpulkan 50 tips menghadapi ujian, ditulis bersama oleh anggota.</p>
+ <div class="prog"><i style="width:64%"></i></div><p class="note-s">32 dari 50 tips terkumpul. Kontribusi bersama, tanpa peringkat antaranggota atau antarkomunitas.</p></div>`;
+ icons($('progres'))}
+function renderJourney(){const km=muat(K.komunitas,[]),kg=muat(K.kegiatan,[]),ed=muat(K.edukasi,[]);
+ const baru=[...kg.map(x=>({t:`Mendaftar kegiatan “${esc(x.judul)}”`,s:`Jadwal: ${fmt(new Date(x.tgl+'T00:00'))}`})),...km.map(x=>({t:`Bergabung dengan ${esc(x.n)}`,s:'Komunitas'})),...ed.map(x=>({t:`Membaca “${esc(x.judul)}”`,s:'Edukasi'}))].reverse();
+ const lama=[{t:'Mencatat mood 7 hari dalam sebulan',s:fmt(tgl(-12))},{t:'Mencatat mood pertama',s:fmt(tgl(-29))},{t:'Melengkapi kebutuhan dan preferensi',s:fmt(tgl(-30))},{t:'Bergabung dengan MindCare',s:fmt(tgl(-30))}];
+ $('journey').innerHTML=`<div class="hd"><h3 style="font-size:20px">Linimasa Health Journey</h3><span class="dt">${baru.length+lama.length} catatan</span></div>
+ <ul class="tl" style="margin-top:16px">${baru.map(x=>`<li class="new">${x.t}<small>${x.s} • aktivitas terbaru</small></li>`).join('')}${lama.map(x=>`<li>${x.t}<small>${x.s}</small></li>`).join('')}</ul>`}
+function render(){renderIdentitas();renderKebutuhan();renderPreferensi();renderPuas();renderStat();renderMood();renderProgres();renderJourney()}
+/* ---------- Edit Profil ---------- */
+function bukaForm(){const p=profil();document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));
+ $('f-nama').value=p.nama;$('f-samaran').value=p.samaran;$('f-email').value=p.email;
+ $('f-kebutuhan').innerHTML=KEBUTUHAN.map(k=>`<button type="button" class="${p.kebutuhan.includes(k)?'on':''}">${k}</button>`).join('');
+ $('f-tujuan').innerHTML=TUJUAN.map(k=>`<button type="button" class="${p.tujuan.includes(k)?'on':''}">${k}</button>`).join('');
+ document.querySelectorAll('#f-gaya button').forEach(b=>b.classList.toggle('on',b.dataset.v==p.gaya));$('f-anonim').classList.toggle('on',p.anonim);
+ $('mdl').classList.add('open');document.body.style.overflow='hidden';$('f-nama').focus()}
+function tutupForm(){$('mdl').classList.remove('open');document.body.style.overflow=''}
+function kirim(e){e.preventDefault();document.querySelectorAll('#form .fld.bad').forEach(x=>x.classList.remove('bad'));
+ const v={nama:$('f-nama').value.trim(),samaran:$('f-samaran').value.trim(),email:$('f-email').value.trim(),kebutuhan:[...document.querySelectorAll('#f-kebutuhan .on')].map(b=>b.textContent),tujuan:[...document.querySelectorAll('#f-tujuan .on')].map(b=>b.textContent),gaya:document.querySelector('#f-gaya .on').dataset.v,anonim:$('f-anonim').classList.contains('on')};
+ const bad=f=>document.querySelector(`#form .fld[data-f="${f}"]`).classList.add('bad');
+ if(v.nama.length<2)bad('nama');if(v.samaran&&!/^[A-Za-z0-9_]{3,20}$/.test(v.samaran))bad('samaran');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))bad('email');if(!v.kebutuhan.length)bad('kebutuhan');
+ const b=document.querySelector('#form .fld.bad');if(b){(b.querySelector('input,button')||b).focus();toast('Periksa kembali kolom yang ditandai');return}
+ simpan(K.profil,v);tutupForm();render();toast('Profil tersimpan. Rekomendasi komunitas menyesuaikan kebutuhanmu.')}
+document.addEventListener('DOMContentLoaded',()=>{
+ render();
+ $('edit').onclick=bukaForm;$('tutup').onclick=tutupForm;$('batal').onclick=tutupForm;$('form').onsubmit=kirim;
+ $('mdl').onclick=e=>{if(e.target==$('mdl'))tutupForm()};document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('mdl').classList.contains('open'))tutupForm()});
+ $('f-kebutuhan').onclick=$('f-tujuan').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
+ $('f-gaya').onclick=e=>{const b=e.target.closest('button');if(b)document.querySelectorAll('#f-gaya button').forEach(x=>x.classList.toggle('on',x==b))};
+ $('f-anonim').onclick=()=>$('f-anonim').classList.toggle('on');
+ $('progres').onclick=e=>{const g=game(),t=e.target.closest('button');if(!t)return;
+  if(t.id=='sw-aktif'){simpan(K.game,{...g,aktif:!g.aktif});toast(g.aktif?'Gamifikasi dinonaktifkan':'Gamifikasi diaktifkan');renderProgres();renderIdentitas();return}
+  if(t.id=='sw-tampil'){simpan(K.game,{...g,tampil:!g.tampil});renderProgres();renderIdentitas();renderPreferensi();return}
+  if(t.dataset.b){pilihLencana=pilihLencana==t.dataset.b?null:t.dataset.b;renderProgres();return}
+  if(t.dataset.t){simpan(K.game,{...g,target:+t.dataset.t});renderProgres()}};
+ $('puas').onclick=e=>{const r=e.target.closest('#rate button');if(r){document.querySelectorAll('#rate button').forEach(x=>x.classList.toggle('on',x==r));return}
+  if(e.target.closest('#kirimPuas')){const on=document.querySelector('#rate .on');if(!on){toast('Pilih nilai 1 sampai 5 terlebih dahulu');return}
+   simpan(K.puas,{nilai:+on.dataset.n,saran:$('saran').value.trim()});renderPuas();toast('Terima kasih! Penilaianmu membantu evaluasi MindCare.')}}});
+})();
+</script></body></html>
